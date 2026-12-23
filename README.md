@@ -47,6 +47,7 @@ Figma [NDS - NOVERA Design System](https://www.figma.com/design/OJqTwQ8gHDGcvOOk
 - [데스크톱 브레이크포인트 (Figma `5461:140412`)](#데스크톱-브레이크포인트-figma-5461140412)
 - [화면 구성](#화면-구성)
 - [장르 스위치 — K-POP ↔ 캐릭터 (Figma `5612:55057` / `5620:56659`)](#장르-스위치--k-pop--캐릭터-figma-561255057--562056659)
+- [헤더 로고 크리스마스 베리에이션 (Figma `8145:116960`)](#헤더-로고-크리스마스-베리에이션-figma-8145116960)
 - [메인 배너 모션](#메인-배너-모션)
 - [Meet Your Artist Event (Figma `5749:63751`)](#meet-your-artist-event-figma-574963751)
 - [LIVE MD 이미지 — Figma 스크린샷으로 직접 캡처](#live-md-이미지--figma-스크린샷으로-직접-캡처)
@@ -137,6 +138,23 @@ NOVERA shop Collection(탭) → Footer → 장르 스위치(K-POP↔캐릭터) +
 | NOVERA Collection | 두 홈 모두 같은 섹션(ZO&FRIENDS 탭이 기본 활성)이라 DOM 에 인스턴스를 하나만 두고, `.collection-anchor[data-anchor-for="kpop"\|"character"]` 두 자리 사이를 JS 로 옮겨 씁니다 — 이미지가 큰 섹션을 통째로 복제하지 않기 위한 선택입니다. |
 | 상품 이미지가 없는 캐릭터 홈 상품 | `product_card()` 가 `assets/prod/<id>.jpg` 를 못 찾으면(신규 상품 4종) 에러 없이 브랜드 이니셜 그라디언트 자리표시(`.pcard-img-ph`)로 떨어지도록 고쳤습니다 — 다른 컴포넌트(아바타 등)와 동일한 폴백 패턴입니다. |
 | 메인 배너 컨트롤러 | 장르마다 `.mainbanner` 인스턴스가 하나씩(총 2개) 있어 `initMainBanner()` 로 각각 독립된 컨트롤러를 만들고 `window.NoveraBanners = {kpop, character}` 에 등록합니다. `window.NoveraBanner` 는 그중 지금 보이는 장르를 가리키며, 숨겨진 장르의 배너는 `pause()` 상태로 대기하다가 전환 시 `resume()` 됩니다(백그라운드에서 타이머가 계속 도는 것을 방지). |
+
+### 헤더 로고 크리스마스 베리에이션 (Figma `8145:116960`)
+
+원본 로고 SVG 는 그대로 두고 `assets/brand/logo-xmas-overlay.svg`(모자·쌓인 눈)와 CSS 눈송이를 겹친다.
+`build.py` 의 `XMAS_LOGO` 로 고르고, 시즌이 끝나면 `None` 으로 바꿔 다시 빌드하면 평소 로고로 돌아간다.
+
+| `XMAS_LOGO` | 미리보기 | 내용 |
+|---|---|---|
+| `"symbol"` (기본) | `?xmas=symbol` | 심볼에 산타 모자 + 눈 |
+| `"o"` | `?xmas=o` | NOVERA 의 O 에 산타 모자 + 눈 |
+| `"snow"` | `?xmas=snow` | 로고 위에 쌓인 눈 + 눈 |
+| `None` | `?xmas=off` | 평소 로고 |
+
+- 모자 위치·각도와 눈 색은 확정 시안(Figma `8149:117156`) 기준
+- 헤더가 흰 배경이라 눈송이는 옅은 하늘색(`#D4E5FF`)
+- 모션 줄이기 설정에서는 모자·눈이 정지 상태로 보인다
+- 드로어 로고에는 적용하지 않는다
 
 ### 메인 배너 모션
 

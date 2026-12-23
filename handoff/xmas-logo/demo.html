@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>크리스마스 로고 전달</title>
+<meta name="claude:search" content="크리스마스 헤더 로고의 움직임을 보고 개발에 전달하는 페이지. 모자 등장과 호버 모션을 다시 재생하고 느리게 볼 수 있으며, React 컴포넌트 코드와 적용 방법, 확인 목록이 있다. 남보라 바탕 위 흰 헤더 화면. 디자인 핸드오프, 개발 전달 문서.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 장식은 전부 absolute + pointer-events:none 이라 헤더 레이아웃과 클릭에 영향이 없다 */
+.root {
+  /* 눈 영역. 운영 헤더 실측 기준: 모바일 로고 149x18, 헤더 상단까지 17px */
+  --snow-top: -17px;
+  --snow-left: -16px;
+  --snow-width: 200px;
+  --snow-height: 52px;
+  position: relative;
+  display: flex;
+  isolation: isolate;
+}
+
+/* PC 로고 199x24. 로고와 검색창 간격이 24px 라 눈이 로고 오른쪽 20px 안에서 끝나야 한다 */
+@media (min-width: 768px) {
+  .root {
+    --snow-top: -36px;
+    --snow-width: 235px;
+    --snow-height: 80px;
+  }
+}
+
+.snow {
+  position: absolute;
+  z-index: -1;
+  top: var(--snow-top);
+  left: var(--snow-left);
+  width: var(--snow-width);
+  height: var(--snow-height);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, #000 75%, transparent);
+}
+
+.snow i {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background: #d4e5ff;
+  animation: fall var(--t) linear var(--o) infinite;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 모자 위치. 로고 SVG(viewBox 200x25) 좌표계 */
+.hat {
+  --at: translate(9.26px, 3.19px) rotate(-8.2deg) scale(1.15);
+  transform: var(--at);
+  transform-origin: 0 0;
+}
+
+.drop .hat {
+  animation: drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards;
+}
+
+@media (hover: hover) {
+  .root:hover .hat {
+    animation: nod 0.6s ease-in-out;
+  }
+
+  /* drop 을 함께 유지해야 호버를 떼도 등장 모션이 다시 돌지 않는다 */
+  .drop:hover .hat {
+    animation:
+      drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards,
+      nod 0.6s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .hat,
+  .root:hover .hat,
+  .drop:hover .hat {
+    animation: none;
+  }
+
+  .snow i {
+    animation: none;
+    top: calc(var(--snow-height) * var(--rest));
+  }
+}
+
+@keyframes fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--sway), calc((var(--snow-height) + 6px) * 0.5)); }
+  80% { opacity: 0.9; }
+  100% { transform: translate(0, calc(var(--snow-height) + 6px)); opacity: 0; }
+}
+
+@keyframes drop {
+  0% { transform: translateY(-22px) var(--at) rotate(-16deg); opacity: 0; }
+  55% { transform: translateY(0) var(--at) rotate(5deg); opacity: 1; }
+  78% { transform: translateY(-1.5px) var(--at) rotate(-3deg); }
+  100% { transform: translateY(0) var(--at) rotate(0deg); }
+}
+
+@keyframes nod {
+  0%, 100% { transform: var(--at) rotate(0deg); }
+  30% { transform: var(--at) rotate(-9deg); }
+  65% { transform: var(--at) rotate(6deg); }
+}
+
+/* 데모는 화면 폭과 무관하게 모바일/PC 값을 고정한다 */
+.mo .root,.big .root{--snow-top:-17px;--snow-width:200px;--snow-height:52px}
+.pc .root{--snow-top:-36px;--snow-width:235px;--snow-height:80px}
+.nosnow .snow{display:none}
+.root>.logo{display:block;width:149px;height:18px}.pc .root>.logo{width:199px;height:24px}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12131c);--ink:light-dark(#171c24,#eef0f8);--sub:light-dark(#4b5465,#b3b9ca);--line:light-dark(#dfe3ec,#33364a);--soft:light-dark(#f3f2ff,#1c1d2c);--link:light-dark(#4030e0,#a9a0ff);--v:#4331e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.hero{background:var(--v);color:#fff}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.12;margin:0 0 10px;letter-spacing:-.02em}h2{font-size:26px;line-height:1.25;margin:0 0 14px;letter-spacing:-.01em}p{margin:0 0 14px;max-width:62ch}a{color:var(--link)}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:24px}
+.scr{background:#fff;color:#171c24;border-radius:14px;overflow:hidden}.big{grid-column:1/-1;display:grid;place-items:center;height:clamp(150px,30vw,250px)}
+.big>div{zoom:1.7}
+@media(min-width:620px){.big>div{zoom:3}}
+.cap{font-size:14px;margin:0 0 6px}
+.hd{display:flex;align-items:center}.mo .hd{height:52px;padding:0 16px;justify-content:space-between}.pc .hd{height:81px;padding:16px 20px 0;gap:24px}
+.mo .hd small{font-size:12px;font-weight:600;background:#f4f6fb;border-radius:6px;padding:7px 12px;color:#4b5465}
+.pc .hd span.s{flex:1 0 90px;height:44px;border:1px solid #e3e6ee;border-radius:8px;color:#697180;font-size:14px;padding:10px 12px;white-space:nowrap;overflow:hidden}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.hero button{background:transparent;border-color:#ffffff99;color:#fff}.hero button.pri,.hero button[aria-pressed=true]{background:#fff;color:#2c1fb0;border-color:#fff}
+button:focus-visible,pre:focus-visible,a:focus-visible{outline:3px solid #00d4ff;outline-offset:2px}
+#rm{margin:14px 0 0;font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 48px}@media(max-width:700px){.two,.stage{grid-template-columns:minmax(0,1fr)}}
+.soft{background:var(--soft)}ul{margin:0;padding-left:20px}li{margin:0 0 8px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+code{font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}pre code{overflow-wrap:normal}
+.file{border:1px solid var(--line);border-radius:12px;margin:0 0 16px;overflow:hidden;background:var(--bg)}.fh{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}
+pre{margin:0;padding:16px;overflow:auto;max-height:420px}
+label{display:flex;gap:10px;align-items:flex-start;padding:7px 0}input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:#5240ff}
+</style></head><body>
+<header class="band hero"><div class="in">
+<h1>크리스마스 헤더 로고</h1><p>기존 로고를 <code>&lt;XmasLogo&gt;</code>로 감싸면 산타 모자와 눈이 얹혀요. 정해 둔 종료 시각이 지나면 원래 로고로 돌아가요.</p>
+<div class="stage" id="stage"><div class="scr big"><div data-logo></div></div>
+<div><p class="cap">모바일 헤더, 실제 크기</p><div class="scr mo"><div class="hd"><div data-logo></div><small>KO</small></div></div></div>
+<div><p class="cap">PC 헤더 왼쪽, 실제 크기</p><div class="scr pc"><div class="hd"><div data-logo></div><span class="s">검색어를 입력해 주세요</span></div></div></div></div>
+<div class="ctl"><button class="pri" id="b-drop">모자 다시 떨어뜨리기</button><button id="b-nod">까딱이는 모션 보기</button><button id="b-slow" aria-pressed="false">느리게 보기</button><button id="b-snow" aria-pressed="true">눈 내리기</button></div>
+<p id="rm" hidden>이 기기는 모션 줄이기가 켜져 있어 장식이 멈춘 상태로 보여요. 운영에서도 똑같이 보여요.</p>
+</div></header>
+<main>
+<section class="band"><div class="in"><h2>로고 이미지를 감싸기만 하면 돼요</h2>
+<p>두 파일을 같은 폴더에 넣고 헤더에 적용해요. 종료 날짜는 예시라 실제 일정으로 바꿔 주세요.</p>
+<div class="file"><div class="fh"><b>적용 예시</b><button class="copy" data-t="c-use">복사</button></div><pre id="c-use" tabindex="0"><code>import { XmasLogo } from &#x27;./XmasLogo&#x27;;
+
+&lt;a className=&quot;relative flex items-center text-2xl font-bold&quot; aria-label=&quot;NOVERA Shop 홈으로 가기&quot; href=&quot;/&quot;&gt;
+  &lt;XmasLogo until=&quot;2026-12-26T00:00:00+09:00&quot;&gt;
+    &lt;Image
+      src=&quot;/logo-novera-shop.svg&quot;
+      alt=&quot;NOVERA Shop 홈으로 가기&quot;
+      width={200}
+      height={24}
+      className=&quot;h-[18px] w-[149px] md:h-[24px] md:w-[199px]&quot;
+    /&gt;
+  &lt;/XmasLogo&gt;
+&lt;/a&gt;
+</code></pre></div>
+<p><strong><code>/logo-novera-shop.svg</code> 파일은 덮어쓰지 마세요.</strong> 장바구니와 로그인 페이지도 같은 파일을 불러와요.</p>
+<table class="props"><tr><th>prop</th><th>설명</th></tr><tr><td><code>until</code> 필수</td><td>종료 시각. <code>+09:00</code>처럼 시간대를 포함해요</td></tr><tr><td><code>from</code></td><td>시작 시각. 미리 배포해 두고 예약 노출할 때 써요</td></tr><tr><td><code>enabled</code></td><td>기본 <code>true</code>. 원격 플래그를 연결하면 배포 없이 끌 수 있어요</td></tr></table>
+</div></section>
+<section class="band soft"><div class="in two"><div><h2>움직임 규칙</h2><ul>
+<li>모자 등장은 0.8초이고, 탭 세션마다 한 번만 나와요.</li><li>PC에서 로고에 마우스를 올리면 모자가 까딱여요.</li><li>눈은 로고 주변에서만 계속 내려요.</li><li>모션 줄이기 설정에서는 모두 멈춘 상태로 보여요.</li><li>첫 렌더는 기존 로고이고, 장식은 마운트 후에 붙어요.</li><li>기간은 사용자 기기 시계로 판단해요. 열려 있던 화면은 새로고침해야 바뀌어요.</li></ul></div>
+<div><h2>운영 헤더에서 확인한 결과</h2><ul>
+<li>360·375·768·1440px에서 로고와 헤더의 크기, 위치가 그대로예요.</li><li>가로 스크롤이 생기지 않고, PC 눈 영역은 검색창 4px 앞에서 끝나요.</li><li>hydration 오류가 없어요(React 19).</li><li>종료 후, 시작 전, 플래그를 끈 상태, 잘못된 날짜에서는 기존 로고만 보여요.</li><li>JS와 CSS를 합쳐 압축 기준 약 3KB예요.</li></ul>
+<p>운영 홈을 로컬 Chromium에서 열고 컴포넌트를 얹어 본 결과예요. 운영 코드에 넣어 빌드해 본 것은 아니에요.</p></div></div></section>
+<section class="band"><div class="in two"><div><h2>정해야 할 것</h2><ul><li>노출 기간</li><li>적용 페이지. 홈과 검색은 같은 헤더 구조이고, 결제 화면은 빼는 걸 권해요.</li><li><code>enabled</code>에 연결할 플래그가 있는지</li><li>접근성 기준. 눈은 5초 넘게 움직이고 멈춤 버튼이 없어서, WCAG 2.2.2를 지켜야 한다면 반복 횟수를 제한해야 해요.</li></ul></div>
+<div><h2>배포 전 확인</h2>
+<label><input type="checkbox" id="q1">iPhone Safari 실제 기기</label><label><input type="checkbox" id="q2">삼성 인터넷 실제 기기</label><label><input type="checkbox" id="q3">페이지를 이동해도 모자가 다시 떨어지지 않음</label><label><input type="checkbox" id="q4">상단 띠배너를 닫았을 때</label><label><input type="checkbox" id="q5">스크롤로 헤더가 고정됐을 때</label>
+<p>체크 표시는 이 브라우저에만 저장돼요.</p></div></div></section>
+<section class="band soft"><div class="in"><h2>컴포넌트 코드</h2><div class="file"><div class="fh"><b>XmasLogo.tsx</b><button class="copy" data-t="c-tsx">복사</button></div><pre id="c-tsx" tabindex="0"><code>&#x27;use client&#x27;;
+
+import { useEffect, useState, type CSSProperties, type ReactNode } from &#x27;react&#x27;;
+import styles from &#x27;./XmasLogo.module.css&#x27;;
+
+const SEEN_KEY = &#x27;novera:xmas-logo-seen&#x27;;
+
+/** 눈송이: [가로 위치 %, 지름 px, 낙하 주기 s, 시작 오프셋 s, 좌우 흔들림 px] */
+const FLAKES = [
+  [3, 3, 4.3, 0.6, 5], [10, 4, 5.2, 2.9, -6], [17, 2, 3.9, 1.8, 4],
+  [24, 3, 4.8, 4.0, -5], [31, 5, 5.7, 1.2, 6], [38, 2, 4.1, 2.7, -4],
+  [45, 3, 5.0, 0.2, 5], [52, 4, 5.5, 3.6, -6], [59, 2, 4.2, 1.3, 4],
+  [66, 3, 4.6, 2.3, -5], [73, 4, 5.6, 4.5, 6], [81, 2, 4.1, 0.6, -4],
+  [90, 3, 5.0, 3.2, 5],
+] as const;
+
+type Props = {
+  /** 기존 로고 이미지. 그대로 렌더링하고 장식만 겹친다. */
+  children: ReactNode;
+  /** 노출 종료 시각(이 시각부터 숨김). 시간대를 포함한 ISO 문자열 */
+  until: string;
+  /** 노출 시작 시각. 생략하면 바로 노출 */
+  from?: string;
+  /** 배포 없이 끄기 위한 플래그. false 면 기존 로고만 보인다 */
+  enabled?: boolean;
+};
+
+/** drop: 모자가 떨어지며 등장 / still: 이미 본 세션이라 얹힌 상태로 시작 */
+type Mode = &#x27;off&#x27; | &#x27;drop&#x27; | &#x27;still&#x27;;
+
+function resolveMode(until: string, from: string | undefined, enabled: boolean): Mode {
+  const now = Date.now();
+  // 날짜 형식이 잘못되면 NaN 비교가 되어 장식을 숨긴다
+  const active = enabled &amp;&amp; now &lt; Date.parse(until) &amp;&amp; (!from || now &gt;= Date.parse(from));
+  if (!active) return &#x27;off&#x27;;
+  try {
+    return sessionStorage.getItem(SEEN_KEY) ? &#x27;still&#x27; : &#x27;drop&#x27;;
+  } catch {
+    return &#x27;drop&#x27;;
+  }
+}
+
+function markSeen() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, &#x27;1&#x27;);
+  } catch {
+    // 저장소를 못 쓰는 환경에서는 등장 모션이 다시 나올 뿐이라 무시한다
+  }
+}
+
+export function XmasLogo({ children, until, from, enabled = true }: Props) {
+  // 서버와 첫 렌더는 항상 기존 로고. 마운트 후에 장식을 붙여 hydration 불일치를 막는다.
+  const [mode, setMode] = useState&lt;Mode&gt;(&#x27;off&#x27;);
+
+  useEffect(() =&gt; {
+    setMode(resolveMode(until, from, enabled));
+  }, [until, from, enabled]);
+
+  return (
+    &lt;span className={`${styles.root} ${mode === &#x27;drop&#x27; ? styles.drop : &#x27;&#x27;}`}&gt;
+      {children}
+      {mode !== &#x27;off&#x27; &amp;&amp; (
+        &lt;&gt;
+          &lt;span className={styles.snow} aria-hidden=&quot;true&quot;&gt;
+            {FLAKES.map(([x, size, duration, offset, sway]) =&gt; (
+              &lt;i
+                key={x}
+                style={
+                  {
+                    left: `${x}%`,
+                    width: size,
+                    height: size,
+                    &#x27;--t&#x27;: `${duration}s`,
+                    &#x27;--o&#x27;: `-${offset}s`,
+                    &#x27;--sway&#x27;: `${sway}px`,
+                    &#x27;--rest&#x27;: (offset / duration).toFixed(2),
+                  } as CSSProperties
+                }
+              /&gt;
+            ))}
+          &lt;/span&gt;
+          &lt;svg
+            className={styles.art}
+            viewBox=&quot;0 0 200 25&quot;
+            fill=&quot;none&quot;
+            aria-hidden=&quot;true&quot;
+            focusable=&quot;false&quot;
+            onAnimationEnd={markSeen}
+          &gt;
+            &lt;g className={styles.hat}&gt;
+              &lt;g transform=&quot;translate(-8.4 -9.8) scale(.02392)&quot;&gt;
+                &lt;path d=&quot;M118 190C190 110 330 30 510 8C560 2 590 22 625 66C710 100 800 170 832 262C836 370 800 480 768 574C752 632 690 628 680 580L692 440Z&quot; fill=&quot;#E3202B&quot;/&gt;
+                &lt;path d=&quot;M118 190C190 110 330 30 510 8C420 48 260 100 168 212Z&quot; fill=&quot;#F4474B&quot;/&gt;
+                &lt;path d=&quot;M330 118C450 128 530 200 600 384L520 346C490 240 430 160 330 118Z&quot; fill=&quot;#C0121F&quot;/&gt;
+                &lt;path d=&quot;M516 72C560 190 610 262 668 300C720 304 770 290 786 268C740 262 700 290 690 440L640 420C600 330 550 200 516 72Z&quot; fill=&quot;#A50D19&quot;/&gt;
+                &lt;path d=&quot;M786 268C742 272 706 330 692 440L680 580C684 600 694 612 708 616C700 520 730 380 786 268Z&quot; fill=&quot;#C0121F&quot;/&gt;
+                &lt;path d=&quot;M98 182C109 168 155 183 156 201C167 187 213 202 214 220C225 206 271 223 271 241C283 228 328 247 327 265C339 251 384 270 383 289C396 276 440 296 438 314C451 301 495 322 493 340C506 327 550 348 548 366C562 354 605 377 602 395C615 383 658 407 655 424C672 419 701 457 691 472C707 481 698 526 680 529C692 543 668 585 650 582C656 599 621 628 606 619C595 633 549 618 549 600C536 612 492 591 494 573C481 585 438 564 440 546C427 558 383 536 385 518C372 531 329 509 331 491C318 503 274 482 276 464C264 477 220 456 221 438C209 451 164 430 166 412C154 426 109 409 109 391C98 405 52 387 53 369C36 375 7 338 17 323C2 313 14 266 32 265C17 255 30 208 48 207C45 189 86 169 98 182Z&quot; fill=&quot;#fff&quot; stroke=&quot;#AEBFDD&quot; strokeWidth=&quot;16&quot; strokeLinejoin=&quot;round&quot;/&gt;
+                &lt;path d=&quot;M39 314C162 341 420 448 594 537C591 545 584 553 572 557C568 558 566 558 565 557C563 556 560 556 558 557C555 560 553 561 549 561C538 561 528 558 521 552C518 549 517 547 517 546C517 543 515 541 512 540C510 538 507 539 505 541C504 542 502 542 497 542C488 541 476 536 470 529C467 526 467 523 467 522C467 519 466 517 463 515C460 514 457 514 455 516C454 517 452 518 447 518C438 516 427 511 421 505C418 501 418 499 418 498C418 495 417 492 414 491C411 489 408 490 406 492C405 492 403 493 398 493C389 491 377 486 371 479C368 476 368 474 368 473C368 469 367 466 364 465C361 464 358 464 355 467C355 467 353 468 348 468C339 467 328 462 322 455C319 451 319 449 319 448C319 445 317 442 315 441C312 439 309 440 307 442C306 443 304 443 299 443C289 442 278 437 272 430C269 427 269 424 269 423C269 420 267 417 265 416C262 415 258 415 256 418C256 418 254 419 250 419C240 418 229 413 223 406C219 403 219 401 219 399C219 396 217 394 214 392C212 391 208 392 206 394C206 395 204 396 199 395C190 394 179 389 172 383C169 379 169 377 169 376C169 373 167 370 164 369C162 367 158 368 156 371C155 372 153 373 149 373C139 373 128 369 121 363C118 360 117 357 117 356C117 353 115 350 112 349C109 348 106 349 104 352C104 352 102 354 98 354C88 353 77 349 70 343C67 340 66 338 66 337C66 334 65 332 63 331C61 329 59 329 57 329C52 330 44 325 38 317Z&quot; fill=&quot;#D6E0F1&quot;/&gt;
+                &lt;path d=&quot;M789 700C802 709 790 749 774 749C780 764 749 791 735 783C732 799 691 804 684 790C673 802 636 785 637 769C622 773 599 738 609 726C594 721 594 679 609 674C599 662 622 627 637 631C636 615 673 598 684 610C691 596 732 601 735 617C749 609 780 636 774 651C790 651 802 691 789 700Z&quot; fill=&quot;#fff&quot; stroke=&quot;#AEBFDD&quot; strokeWidth=&quot;16&quot; strokeLinejoin=&quot;round&quot;/&gt;
+                &lt;path d=&quot;M612 716C640 776 730 800 782 730C776 800 640 830 612 716Z&quot; fill=&quot;#D6E0F1&quot;/&gt;
+              &lt;/g&gt;
+            &lt;/g&gt;
+          &lt;/svg&gt;
+        &lt;/&gt;
+      )}
+    &lt;/span&gt;
+  );
+}
+</code></pre></div><div class="file"><div class="fh"><b>XmasLogo.module.css</b><button class="copy" data-t="c-css">복사</button></div><pre id="c-css" tabindex="0"><code>/* 장식은 전부 absolute + pointer-events:none 이라 헤더 레이아웃과 클릭에 영향이 없다 */
+.root {
+  /* 눈 영역. 운영 헤더 실측 기준: 모바일 로고 149x18, 헤더 상단까지 17px */
+  --snow-top: -17px;
+  --snow-left: -16px;
+  --snow-width: 200px;
+  --snow-height: 52px;
+  position: relative;
+  display: flex;
+  isolation: isolate;
+}
+
+/* PC 로고 199x24. 로고와 검색창 간격이 24px 라 눈이 로고 오른쪽 20px 안에서 끝나야 한다 */
+@media (min-width: 768px) {
+  .root {
+    --snow-top: -36px;
+    --snow-width: 235px;
+    --snow-height: 80px;
+  }
+}
+
+.snow {
+  position: absolute;
+  z-index: -1;
+  top: var(--snow-top);
+  left: var(--snow-left);
+  width: var(--snow-width);
+  height: var(--snow-height);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, #000 75%, transparent);
+}
+
+.snow i {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background: #d4e5ff;
+  animation: fall var(--t) linear var(--o) infinite;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 모자 위치. 로고 SVG(viewBox 200x25) 좌표계 */
+.hat {
+  --at: translate(9.26px, 3.19px) rotate(-8.2deg) scale(1.15);
+  transform: var(--at);
+  transform-origin: 0 0;
+}
+
+.drop .hat {
+  animation: drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards;
+}
+
+@media (hover: hover) {
+  .root:hover .hat {
+    animation: nod 0.6s ease-in-out;
+  }
+
+  /* drop 을 함께 유지해야 호버를 떼도 등장 모션이 다시 돌지 않는다 */
+  .drop:hover .hat {
+    animation:
+      drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards,
+      nod 0.6s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .hat,
+  .root:hover .hat,
+  .drop:hover .hat {
+    animation: none;
+  }
+
+  .snow i {
+    animation: none;
+    top: calc(var(--snow-height) * var(--rest));
+  }
+}
+
+@keyframes fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--sway), calc((var(--snow-height) + 6px) * 0.5)); }
+  80% { opacity: 0.9; }
+  100% { transform: translate(0, calc(var(--snow-height) + 6px)); opacity: 0; }
+}
+
+@keyframes drop {
+  0% { transform: translateY(-22px) var(--at) rotate(-16deg); opacity: 0; }
+  55% { transform: translateY(0) var(--at) rotate(5deg); opacity: 1; }
+  78% { transform: translateY(-1.5px) var(--at) rotate(-3deg); }
+  100% { transform: translateY(0) var(--at) rotate(0deg); }
+}
+
+@keyframes nod {
+  0%, 100% { transform: var(--at) rotate(0deg); }
+  30% { transform: var(--at) rotate(-9deg); }
+  65% { transform: var(--at) rotate(6deg); }
+}
+</code></pre></div>
+<h2>조정하거나 되돌릴 때</h2><ul><li>눈 영역은 <code>--snow-*</code>, 눈의 양과 속도는 <code>FLAKES</code>, 모자 위치는 <code>.hat</code>의 <code>--at</code>에서 바꿔요.</li><li>급할 때는 <code>enabled={false}</code>로 꺼요. 시즌이 끝나면 감싼 부분과 두 파일을 지워요.</li></ul>
+<p><a href="https://www.figma.com/design/Li8im2dMEZygQo0p7s4ea2/-NOVERA--shop?node-id=8149-117156">Figma 모바일 시안</a> · <a href="https://www.figma.com/design/Li8im2dMEZygQo0p7s4ea2/-NOVERA--shop?node-id=8156-117300">Figma PC 시안</a></p></div></section>
+</main>
+<template id="t-logo"><svg class="logo" role="img" aria-label="NOVERA shop" width="200" height="25" viewBox="0 0 200 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M22.1506 3.88191C20.6777 3.0338 17.4666 3.55164 13.925 5.45174C13.6027 5.62707 13.2804 5.79832 12.9621 5.98589C12.6276 6.18568 12.293 6.38956 11.9666 6.60566C11.6238 6.82993 11.2893 7.06642 10.9547 7.31107C10.6201 7.55572 10.2733 7.82891 9.93874 8.09802C9.60416 8.36713 9.25735 8.66887 8.93094 8.96652C8.60453 9.26418 8.26179 9.59037 7.93946 9.91657C7.61713 10.2428 7.30704 10.573 7.0051 10.9156C6.70317 11.2581 6.4094 11.6087 6.12379 11.9675C5.8749 12.2815 5.63417 12.6036 5.4016 12.9298C4.07963 14.7932 2.85559 16.7667 1.95387 18.8748C1.61522 19.6699 1.30921 20.4976 1.15824 21.3498C1.05624 21.9288 1.0032 22.5771 1.24393 23.1276C1.48058 23.674 2.10484 23.8044 2.6271 23.8452C4.95279 24.0205 9.58784 22.6505 13.8312 21.0766C16.1651 20.2122 18.3806 19.2744 20.0249 18.467C24.7415 15.9716 23.236 20.0328 23.236 20.0328C25.121 15.2621 25.529 5.83502 22.1425 3.88191H22.1506Z" fill="#00D4FF"/>
+<path d="M20.0281 18.4711C18.5021 19.2172 16.4784 20.0776 14.3281 20.8931C17.5025 22.414 20.3056 22.785 21.652 22.0062C22.3415 21.6107 22.8679 20.9012 23.2637 19.9879C23.4146 19.5353 24.4347 16.1387 20.0281 18.4711Z" fill="#02A3C3"/>
+<path d="M1.46337 23.4374C1.37769 23.3518 1.30425 23.2499 1.2512 23.1276C1.01047 22.573 1.06352 21.9247 1.16552 21.3498C1.31649 20.4935 1.6225 19.6699 1.96115 18.8748C2.86286 16.7708 4.08691 14.7973 5.40888 12.9298C5.64145 12.6036 5.88218 12.2815 6.13107 11.9675C6.4126 11.6087 6.70637 11.258 7.01238 10.9155C7.31431 10.573 7.62848 10.2387 7.94674 9.91655C8.26907 9.59035 8.59956 9.27231 8.93821 8.9665C9.26871 8.66884 9.60328 8.37934 9.94601 8.098C10.2765 7.82888 10.6152 7.56385 10.962 7.31104C11.2925 7.0664 11.6311 6.83398 11.9738 6.60564C12.3003 6.38953 12.6308 6.18158 12.9694 5.98586C13.2877 5.7983 13.61 5.62705 13.9323 5.45172L13.9527 5.43948C12.1615 2.47108 9.80729 0.0816861 7.73865 0.102073C3.36064 0.142848 -2.38829 21.1867 1.48377 23.4701C1.48785 23.4701 1.49601 23.4782 1.50009 23.4823C1.50009 23.4823 1.48377 23.4578 1.47153 23.4456L1.46337 23.4374Z" fill="#FF2A2A"/>
+<path d="M16.3554 15.7881C16.4329 15.6372 16.4982 15.4905 16.5512 15.3477C16.5839 15.2458 16.6124 15.1439 16.6369 15.0379V15.0256C16.7063 14.7728 16.7471 14.4996 16.7675 14.206V14.1938C16.7675 14.1653 16.7675 14.1327 16.7675 14.1C16.8776 12.4527 16.3472 10.5486 15.6087 8.78709C15.4578 8.41196 15.2905 8.03276 15.115 7.65763C14.7478 6.88699 14.3561 6.16527 13.9848 5.52919C13.9685 5.50065 13.9481 5.46803 13.9318 5.43948L13.9114 5.45172C13.589 5.62705 13.2667 5.7983 12.9485 5.98586C12.6139 6.18566 12.2793 6.38953 11.9529 6.60564C11.6102 6.8299 11.2756 7.06639 10.941 7.31104C10.5942 7.56385 10.2596 7.82888 9.92506 8.098C9.58233 8.37934 9.24368 8.66884 8.91727 8.9665C8.57861 9.27638 8.24812 9.59035 7.92579 9.91655C7.60346 10.2427 7.29336 10.573 6.99143 10.9155C6.6895 11.258 6.39573 11.6087 6.11012 11.9675C5.86123 12.2815 5.6205 12.6036 5.38793 12.9298C4.06596 14.7932 2.84192 16.7667 1.9402 18.8748C1.60155 19.6699 1.29554 20.4976 1.14457 21.3498C1.04257 21.9288 0.989526 22.5771 1.23025 23.1276C1.2833 23.2499 1.34858 23.3559 1.43426 23.4415C1.44242 23.4538 1.47098 23.4782 1.47506 23.4782C1.77292 23.7106 2.19317 23.8289 2.70727 23.8493C6.33861 23.9879 14.5642 19.2132 16.335 15.7881H16.3513H16.3554Z" fill="#5240FF"/>
+<path d="M194.328 7.50684C195.375 7.50688 196.316 7.76125 197.153 8.26953C198.005 8.77783 198.679 9.49499 199.172 10.4219C199.665 11.3488 199.912 12.4104 199.912 13.6064C199.912 14.8025 199.665 15.8641 199.172 16.791C198.679 17.718 198.006 18.436 197.153 18.9443C196.316 19.4525 195.374 19.706 194.328 19.7061C193.491 19.7061 192.735 19.5343 192.062 19.1904C191.405 18.8466 190.859 18.346 190.426 17.6885V23.9229H187.959V7.6416H190.313V9.63672C190.732 8.94924 191.285 8.42615 191.973 8.06738C192.66 7.69361 193.446 7.50684 194.328 7.50684ZM152.015 7.64551C152.777 7.64554 153.539 7.7422 154.302 7.93652C155.064 8.13088 155.692 8.40027 156.186 8.74414L155.311 10.583C154.354 9.94031 153.248 9.6192 151.992 9.61914C151.155 9.61914 150.527 9.76095 150.108 10.0449C149.69 10.329 149.481 10.7026 149.48 11.166C149.48 11.6743 149.705 12.0329 150.153 12.2422C150.617 12.4515 151.334 12.6468 152.306 12.8262C153.218 13.0056 153.951 13.1924 154.504 13.3867C155.072 13.5811 155.557 13.9098 155.961 14.373C156.38 14.8216 156.589 15.457 156.589 16.2793C156.589 17.3408 156.14 18.2006 155.243 18.8584C154.361 19.5161 153.135 19.8447 151.565 19.8447C150.639 19.8447 149.742 19.7179 148.875 19.4639C148.008 19.2097 147.312 18.8811 146.789 18.4775L147.642 16.5938C148.135 16.9673 148.741 17.2736 149.458 17.5127C150.175 17.7518 150.908 17.8711 151.655 17.8711C153.375 17.8711 154.234 17.3558 154.234 16.3242C154.234 15.8458 154.01 15.5098 153.562 15.3154C153.128 15.1211 152.44 14.9408 151.498 14.7764C150.571 14.6119 149.816 14.4326 149.233 14.2383C148.665 14.0439 148.172 13.7154 147.753 13.252C147.334 12.7885 147.125 12.1304 147.125 11.2783C147.125 10.2019 147.551 9.32706 148.403 8.6543C149.27 7.98151 150.475 7.64551 152.015 7.64551ZM179.188 7.50684C180.339 7.50689 181.37 7.76877 182.282 8.29199C183.194 8.81521 183.904 9.54008 184.412 10.4668C184.935 11.3937 185.197 12.4403 185.197 13.6064C185.197 14.7726 184.935 15.8191 184.412 16.7461C183.904 17.673 183.194 18.3986 182.282 18.9219C181.37 19.4451 180.339 19.706 179.188 19.7061C178.037 19.7061 177.005 19.445 176.093 18.9219C175.181 18.3986 174.463 17.673 173.939 16.7461C173.416 15.8192 173.154 14.7726 173.154 13.6064C173.154 12.4403 173.416 11.3937 173.939 10.4668C174.463 9.53988 175.181 8.81525 176.093 8.29199C177.005 7.76877 178.036 7.50684 179.188 7.50684ZM38.791 4.66895L46.1846 14.3486V4.58691H49.0078V19.5723H46.7021L46.6416 19.4902L39.248 9.81055V19.5723H36.4199V4.58691H38.7295L38.791 4.66895ZM75.7812 4.71387L80.2939 15.5918L84.876 4.58691H87.7646L87.626 4.92188L81.5098 19.5723H78.8662L78.8174 19.4453L72.6357 4.58691H75.7285L75.7812 4.71387ZM102.209 7.09863H94.583V10.7402H101.36V13.2109H94.583V17.0557H102.479V19.5723H91.7559V4.58691H102.209V7.09863ZM133.328 4.73438H133.324L139.709 19.5723H136.694L135.262 16.0938H128.559L127.13 19.5723H124.177L124.319 19.2334L130.623 4.58691H133.263L133.328 4.73438ZM161.864 9.41309C162.298 8.80016 162.851 8.32891 163.523 8C164.196 7.67108 164.952 7.50684 165.789 7.50684C167.209 7.50691 168.338 7.94806 169.175 8.83008C170.027 9.69722 170.453 10.9831 170.453 12.6875V19.5723H168.009V13.0684C168.009 11.962 167.762 11.1323 167.269 10.5791C166.79 10.0261 166.095 9.7491 165.184 9.74902C164.167 9.74902 163.359 10.0785 162.761 10.7363C162.163 11.3791 161.864 12.2985 161.864 13.4941V19.5723H159.397V2.93164H161.864V9.41309ZM62.0645 4.58691C63.4597 4.58697 64.741 4.91343 65.8711 5.55762C67.0012 6.20593 67.9032 7.10756 68.5479 8.24512C69.1923 9.37844 69.5185 10.6708 69.5186 12.0771C69.5186 13.4838 69.1924 14.7767 68.5479 15.9102C67.9032 17.0478 67.0013 17.9534 65.8711 18.5977C64.741 19.2418 63.476 19.5673 62.0645 19.5674C60.6529 19.5674 59.3674 19.2417 58.2373 18.5977C57.1071 17.9534 56.2052 17.0478 55.5605 15.9102C54.9159 14.7766 54.5889 13.4839 54.5889 12.0771C54.5889 10.6707 54.916 9.38258 55.5605 8.24512C56.2052 7.1075 57.1071 6.20186 58.2373 5.55762C59.3674 4.91349 60.6692 4.58691 62.0645 4.58691ZM113.874 4.58691C115.722 4.58693 117.208 5.0687 118.293 6.01465C119.386 6.96875 119.941 8.29002 119.941 9.94531C119.941 11.0909 119.668 12.0899 119.125 12.9053V12.9014C118.631 13.6433 117.946 14.2141 117.081 14.6055L120.402 19.5635H117.269L114.355 15.2295C114.168 15.2499 114.005 15.2578 113.874 15.2578H110.903V19.5674H108.056V4.58691H113.874ZM179.188 9.63672C178.53 9.63672 177.931 9.80194 177.393 10.1309C176.855 10.4597 176.429 10.9229 176.115 11.5205C175.816 12.1185 175.666 12.8141 175.666 13.6064C175.666 14.3988 175.816 15.0944 176.115 15.6924C176.429 16.2902 176.855 16.7542 177.393 17.083C177.931 17.4119 178.53 17.5762 179.188 17.5762C179.86 17.5761 180.458 17.4118 180.981 17.083C181.52 16.7541 181.938 16.2904 182.237 15.6924C182.551 15.0944 182.708 14.3988 182.708 13.6064C182.708 12.8141 182.551 12.1185 182.237 11.5205C181.938 10.9227 181.519 10.4597 180.981 10.1309C180.458 9.802 179.86 9.63678 179.188 9.63672ZM193.924 9.63672C193.251 9.63678 192.646 9.802 192.107 10.1309C191.584 10.4597 191.165 10.9227 190.852 11.5205C190.553 12.1185 190.403 12.8141 190.403 13.6064C190.403 14.3988 190.553 15.0944 190.852 15.6924C191.166 16.2904 191.584 16.7541 192.107 17.083C192.646 17.4119 193.251 17.5761 193.924 17.5762C194.582 17.5762 195.181 17.4119 195.719 17.083C196.257 16.7541 196.676 16.2904 196.975 15.6924C197.289 15.0944 197.445 14.3988 197.445 13.6064C197.445 12.8141 197.289 12.1185 196.975 11.5205C196.676 10.9227 196.257 10.4597 195.719 10.1309C195.181 9.80194 194.582 9.63672 193.924 9.63672ZM62.0645 7.14355C61.1833 7.14355 60.3793 7.35586 59.6816 7.76758C58.9839 8.1794 58.4243 8.76652 58.0244 9.5127C57.6205 10.2629 57.417 11.1233 57.417 12.0732C57.417 13.0232 57.6206 13.8836 58.0244 14.6338C58.4243 15.38 58.9839 15.9671 59.6816 16.3789C60.3834 16.7948 61.1995 17.0029 62.0645 17.0029C62.9293 17.0029 63.7288 16.791 64.4346 16.3711C65.1404 15.9511 65.7037 15.364 66.1035 14.626C66.5075 13.888 66.7109 13.0272 66.7109 12.0771V12.0693C66.7109 11.1193 66.5075 10.2626 66.1035 9.52051C65.7037 8.78261 65.1404 8.19532 64.4346 7.77539C63.7289 7.35555 62.9455 7.14361 62.0645 7.14355ZM129.55 13.6797H134.299L131.925 7.94727L129.55 13.6797ZM110.907 12.75H113.776C114.857 12.7499 115.69 12.5019 116.249 12.0127C116.731 11.5918 117.003 11.0049 117.063 10.2695L117.077 9.94922C117.077 9.04415 116.8 8.34246 116.249 7.86133C115.69 7.37209 114.857 7.12311 113.776 7.12305H110.907V12.75Z" fill="#222230"/>
+</svg></template>
+<template id="t-art"><svg class="art" viewBox="0 0 200 25" fill="none" aria-hidden="true"><g class="hat">
+              <g transform="translate(-8.4 -9.8) scale(.02392)">
+                <path d="M118 190C190 110 330 30 510 8C560 2 590 22 625 66C710 100 800 170 832 262C836 370 800 480 768 574C752 632 690 628 680 580L692 440Z" fill="#E3202B"/>
+                <path d="M118 190C190 110 330 30 510 8C420 48 260 100 168 212Z" fill="#F4474B"/>
+                <path d="M330 118C450 128 530 200 600 384L520 346C490 240 430 160 330 118Z" fill="#C0121F"/>
+                <path d="M516 72C560 190 610 262 668 300C720 304 770 290 786 268C740 262 700 290 690 440L640 420C600 330 550 200 516 72Z" fill="#A50D19"/>
+                <path d="M786 268C742 272 706 330 692 440L680 580C684 600 694 612 708 616C700 520 730 380 786 268Z" fill="#C0121F"/>
+                <path d="M98 182C109 168 155 183 156 201C167 187 213 202 214 220C225 206 271 223 271 241C283 228 328 247 327 265C339 251 384 270 383 289C396 276 440 296 438 314C451 301 495 322 493 340C506 327 550 348 548 366C562 354 605 377 602 395C615 383 658 407 655 424C672 419 701 457 691 472C707 481 698 526 680 529C692 543 668 585 650 582C656 599 621 628 606 619C595 633 549 618 549 600C536 612 492 591 494 573C481 585 438 564 440 546C427 558 383 536 385 518C372 531 329 509 331 491C318 503 274 482 276 464C264 477 220 456 221 438C209 451 164 430 166 412C154 426 109 409 109 391C98 405 52 387 53 369C36 375 7 338 17 323C2 313 14 266 32 265C17 255 30 208 48 207C45 189 86 169 98 182Z" fill="#fff" stroke="#AEBFDD" stroke-width="16" stroke-linejoin="round"/>
+                <path d="M39 314C162 341 420 448 594 537C591 545 584 553 572 557C568 558 566 558 565 557C563 556 560 556 558 557C555 560 553 561 549 561C538 561 528 558 521 552C518 549 517 547 517 546C517 543 515 541 512 540C510 538 507 539 505 541C504 542 502 542 497 542C488 541 476 536 470 529C467 526 467 523 467 522C467 519 466 517 463 515C460 514 457 514 455 516C454 517 452 518 447 518C438 516 427 511 421 505C418 501 418 499 418 498C418 495 417 492 414 491C411 489 408 490 406 492C405 492 403 493 398 493C389 491 377 486 371 479C368 476 368 474 368 473C368 469 367 466 364 465C361 464 358 464 355 467C355 467 353 468 348 468C339 467 328 462 322 455C319 451 319 449 319 448C319 445 317 442 315 441C312 439 309 440 307 442C306 443 304 443 299 443C289 442 278 437 272 430C269 427 269 424 269 423C269 420 267 417 265 416C262 415 258 415 256 418C256 418 254 419 250 419C240 418 229 413 223 406C219 403 219 401 219 399C219 396 217 394 214 392C212 391 208 392 206 394C206 395 204 396 199 395C190 394 179 389 172 383C169 379 169 377 169 376C169 373 167 370 164 369C162 367 158 368 156 371C155 372 153 373 149 373C139 373 128 369 121 363C118 360 117 357 117 356C117 353 115 350 112 349C109 348 106 349 104 352C104 352 102 354 98 354C88 353 77 349 70 343C67 340 66 338 66 337C66 334 65 332 63 331C61 329 59 329 57 329C52 330 44 325 38 317Z" fill="#D6E0F1"/>
+                <path d="M789 700C802 709 790 749 774 749C780 764 749 791 735 783C732 799 691 804 684 790C673 802 636 785 637 769C622 773 599 738 609 726C594 721 594 679 609 674C599 662 622 627 637 631C636 615 673 598 684 610C691 596 732 601 735 617C749 609 780 636 774 651C790 651 802 691 789 700Z" fill="#fff" stroke="#AEBFDD" stroke-width="16" stroke-linejoin="round"/>
+                <path d="M612 716C640 776 730 800 782 730C776 800 640 830 612 716Z" fill="#D6E0F1"/>
+              </g>
+            </g>
+          </svg></template>
+<script>{
+const F=[
+  [3, 3, 4.3, 0.6, 5], [10, 4, 5.2, 2.9, -6], [17, 2, 3.9, 1.8, 4],
+  [24, 3, 4.8, 4.0, -5], [31, 5, 5.7, 1.2, 6], [38, 2, 4.1, 2.7, -4],
+  [45, 3, 5.0, 0.2, 5], [52, 4, 5.5, 3.6, -6], [59, 2, 4.2, 1.3, 4],
+  [66, 3, 4.6, 2.3, -5], [73, 4, 5.6, 4.5, 6], [81, 2, 4.1, 0.6, -4],
+  [90, 3, 5.0, 3.2, 5],
+];
+const $=i=>document.getElementById(i);
+const snow='<span class="snow" aria-hidden="true">'+F.map(([x,s,t,o,w])=>`<i style="left:${x}%;width:${s}px;height:${s}px;--t:${t}s;--o:-${o}s;--sway:${w}px;--rest:${(o/t).toFixed(2)}"></i>`).join('')+'</span>';
+const roots=[...document.querySelectorAll('[data-logo]')].map(d=>{d.innerHTML='<span class="root drop">'+$('t-logo').innerHTML+snow+$('t-art').innerHTML+'</span>';return d.firstChild});
+let slow=false;
+const rate=()=>$('stage').getAnimations({subtree:true}).forEach(a=>a.playbackRate=slow?.25:1);
+const play=(kf,ms,ease,delay)=>roots.forEach(r=>{const h=r.querySelector('.hat');h.style.animation='none';h.getBoundingClientRect();h.style.animation=`${kf} ${ms}ms ${ease} ${delay}ms backwards`;h.onanimationend=()=>{h.style.animation='';r.classList.remove('drop')}});
+$('b-drop').onclick=()=>{play('drop',800,'cubic-bezier(.3,.7,.3,1)',150);rate()};
+$('b-nod').onclick=()=>{play('nod',600,'ease-in-out',0);rate()};
+$('b-slow').onclick=e=>{slow=!slow;e.currentTarget.setAttribute('aria-pressed',slow);rate()};
+$('b-snow').onclick=e=>{const off=$('stage').classList.toggle('nosnow');e.currentTarget.setAttribute('aria-pressed',!off);rate()};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('rm').hidden=false;['b-drop','b-nod','b-slow'].forEach(i=>$(i).hidden=true)}
+document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText($(b.dataset.t).textContent);b.textContent='복사했어요'}catch{getSelection().selectAllChildren($(b.dataset.t));b.textContent='선택했어요. 직접 복사해 주세요'}setTimeout(()=>b.textContent='복사',2000)});
+document.querySelectorAll('input').forEach(i=>{try{i.checked=localStorage.getItem('xl-'+i.id)==='1'}catch{}i.onchange=()=>{try{localStorage.setItem('xl-'+i.id,i.checked?'1':'0')}catch{}}});
+}</script></body></html>
