@@ -1,0 +1,108 @@
+/* 장식은 전부 absolute + pointer-events:none 이라 헤더 레이아웃과 클릭에 영향이 없다 */
+.root {
+  /* 눈 영역. 운영 헤더 실측 기준: 모바일 로고 149x18, 헤더 상단까지 17px */
+  --snow-top: -17px;
+  --snow-left: -16px;
+  --snow-width: 200px;
+  --snow-height: 52px;
+  position: relative;
+  display: flex;
+  isolation: isolate;
+}
+
+/* PC 로고 199x24. 로고와 검색창 간격이 24px 라 눈이 로고 오른쪽 20px 안에서 끝나야 한다 */
+@media (min-width: 768px) {
+  .root {
+    --snow-top: -36px;
+    --snow-width: 235px;
+    --snow-height: 80px;
+  }
+}
+
+.snow {
+  position: absolute;
+  z-index: -1;
+  top: var(--snow-top);
+  left: var(--snow-left);
+  width: var(--snow-width);
+  height: var(--snow-height);
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, #000 75%, transparent);
+  mask-image: linear-gradient(90deg, #000 75%, transparent);
+}
+
+.snow i {
+  position: absolute;
+  top: -6px;
+  border-radius: 50%;
+  background: #d4e5ff;
+  animation: fall var(--t) linear var(--o) infinite;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* 모자 위치. 로고 SVG(viewBox 200x25) 좌표계 */
+.hat {
+  --at: translate(9.26px, 3.19px) rotate(-8.2deg) scale(1.15);
+  transform: var(--at);
+  transform-origin: 0 0;
+}
+
+.drop .hat {
+  animation: drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards;
+}
+
+@media (hover: hover) {
+  .root:hover .hat {
+    animation: nod 0.6s ease-in-out;
+  }
+
+  /* drop 을 함께 유지해야 호버를 떼도 등장 모션이 다시 돌지 않는다 */
+  .drop:hover .hat {
+    animation:
+      drop 0.8s cubic-bezier(0.3, 0.7, 0.3, 1) 0.3s backwards,
+      nod 0.6s ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .hat,
+  .root:hover .hat,
+  .drop:hover .hat {
+    animation: none;
+  }
+
+  .snow i {
+    animation: none;
+    top: calc(var(--snow-height) * var(--rest));
+  }
+}
+
+@keyframes fall {
+  0% { transform: translate(0, 0); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(var(--sway), calc((var(--snow-height) + 6px) * 0.5)); }
+  80% { opacity: 0.9; }
+  100% { transform: translate(0, calc(var(--snow-height) + 6px)); opacity: 0; }
+}
+
+@keyframes drop {
+  0% { transform: translateY(-22px) var(--at) rotate(-16deg); opacity: 0; }
+  55% { transform: translateY(0) var(--at) rotate(5deg); opacity: 1; }
+  78% { transform: translateY(-1.5px) var(--at) rotate(-3deg); }
+  100% { transform: translateY(0) var(--at) rotate(0deg); }
+}
+
+@keyframes nod {
+  0%, 100% { transform: var(--at) rotate(0deg); }
+  30% { transform: var(--at) rotate(-9deg); }
+  65% { transform: var(--at) rotate(6deg); }
+}
