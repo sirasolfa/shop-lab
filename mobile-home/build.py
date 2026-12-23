@@ -76,9 +76,12 @@ def header_logo() -> str:
         f'--rest:{o / t:.2f}"></i>'
         for x, d, t, o, sw in XMAS_FLAKES
     )
+    art = brand_svg("logo-xmas-overlay").replace(
+        "santa-hat.webp", datauri(ASSETS / "brand" / "santa-hat.webp")
+    )
     return (
         f'<span class="xm-snow" aria-hidden="true">{flakes}</span>'
-        f'{logo}{brand_svg("logo-xmas-overlay")}'
+        f'{logo}{art}'
     )
 
 
@@ -1420,8 +1423,8 @@ img{display:block;max-width:100%}
 .logo[data-xmas="symbol"] .xm-hat,.logo[data-xmas="o"] .xm-hat{display:block}
 .logo[data-xmas="snow"] .xm-caps{display:block;transform:translateY(-1.3px)}
 /* 모자 위치: SVG(200x25) 좌표계. 등장할 때 위에서 툭 얹히고, 호버하면 까딱인다 */
-.logo[data-xmas="symbol"] .xm-hat{--at:translate(8.2px,2.2px) rotate(-14deg) scale(.9)}
-.logo[data-xmas="o"] .xm-hat{--at:translate(61.6px,4.7px) rotate(-8deg) scale(.86)}
+.logo[data-xmas="symbol"] .xm-hat{--at:translate(11px,2.6px) rotate(-12deg) scale(1.15)}
+.logo[data-xmas="o"] .xm-hat{--at:translate(61.4px,4.2px) rotate(-20deg) scale(.9)}
 .xm-hat{transform:var(--at);transform-origin:0 0;
   animation:xm-drop .8s cubic-bezier(.3,.7,.3,1) .3s backwards}
 @keyframes xm-drop{
