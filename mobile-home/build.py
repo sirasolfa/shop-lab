@@ -50,6 +50,38 @@ def brand_svg(name: str) -> str:
     return (ASSETS / "brand" / f"{name}.svg").read_text(encoding="utf-8").replace("\n", "")
 
 
+# 헤더 로고 크리스마스 베리에이션.
+#   "symbol" 심볼에 산타 모자 + 눈 / "o" NOVERA 의 O 에 산타 모자 + 눈
+#   "snow"   모자 없이 로고 위에 쌓인 눈 + 눈 / None  평소 로고(시즌 종료)
+# 빌드 결과물에서 ?xmas=symbol|o|snow|off 로도 바꿔 볼 수 있다.
+XMAS_LOGO: str | None = "symbol"
+
+# 눈송이: (x%, 지름px, 낙하 주기s, 시작 오프셋s, 좌우 흔들림px)
+XMAS_FLAKES = [
+    (3, 3, 6.2, 0.8, 5), (10, 4, 7.4, 4.1, -6), (17, 2, 5.6, 2.6, 4),
+    (24, 3, 6.8, 5.7, -5), (31, 5, 8.2, 1.7, 6), (38, 2, 5.9, 3.9, -4),
+    (45, 3, 7.1, 0.3, 5), (52, 4, 7.8, 5.2, -6), (59, 2, 6.0, 1.9, 4),
+    (66, 3, 6.6, 3.3, -5), (73, 4, 8.0, 6.4, 6), (81, 2, 5.8, 0.9, -4),
+    (90, 3, 7.2, 4.6, 5),
+]
+
+
+def header_logo() -> str:
+    """헤더 로고. 원본 로고 SVG 는 손대지 않고 뒤에 눈, 앞에 장식을 겹친다."""
+    logo = brand_svg("logo-novera-shop")
+    if not XMAS_LOGO:
+        return logo
+    flakes = "".join(
+        f'<i style="left:{x}%;width:{d}px;height:{d}px;--t:{t}s;--o:-{o}s;--sway:{sw}px;'
+        f'--rest:{o / t:.2f}"></i>'
+        for x, d, t, o, sw in XMAS_FLAKES
+    )
+    return (
+        f'<span class="xm-snow" aria-hidden="true">{flakes}</span>'
+        f'{logo}{brand_svg("logo-xmas-overlay")}'
+    )
+
+
 def quickmenu_icon(name: str) -> str:
     """퀵메뉴용 풀컬러 3D 스타일 아이콘 (직접 제작, gradient 기반). 36px 기준."""
     return (ASSETS / "quickmenu" / f"{name}.svg").read_text(encoding="utf-8").replace("\n", "")
@@ -1366,6 +1398,50 @@ img{display:block;max-width:100%}
 .header-inner{flex:1;display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;margin-right:auto}
 .logo svg{width:149px;height:18px}
+/* 크리스마스 로고 (build.py XMAS_LOGO). 장식은 전부 absolute 라 헤더 레이아웃에 영향 없음 */
+.logo[data-xmas]{position:relative}
+.logo[data-xmas] > svg{position:relative}
+.logo[data-xmas] > .xm-art{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.xm-snow{--h:52px;position:absolute;left:-16px;top:50%;width:200px;height:var(--h);
+  margin-top:calc(var(--h) / -2);overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 75%,transparent);
+  mask-image:linear-gradient(90deg,#000 75%,transparent)}
+/* 헤더가 흰 배경이라 눈송이는 흰색 대신 옅은 하늘색 */
+.xm-snow i{position:absolute;top:-6px;border-radius:50%;background:#B4CFFB;
+  animation:xm-fall var(--t) linear var(--o) infinite}
+@keyframes xm-fall{
+  0%{transform:translate(0,0);opacity:0}
+  12%{opacity:1}
+  50%{transform:translate(var(--sway),calc((var(--h) + 6px) * .5))}
+  80%{opacity:.9}
+  100%{transform:translate(0,calc(var(--h) + 6px));opacity:0}
+}
+.xm-hat,.xm-caps{display:none}
+.logo[data-xmas="symbol"] .xm-hat,.logo[data-xmas="o"] .xm-hat{display:block}
+.logo[data-xmas="snow"] .xm-caps{display:block;transform:translateY(-1.3px)}
+/* 모자 위치: SVG(200x25) 좌표계. 등장할 때 위에서 툭 얹히고, 호버하면 까딱인다 */
+.logo[data-xmas="symbol"] .xm-hat{--at:translate(8.2px,2.2px) rotate(-14deg) scale(.9)}
+.logo[data-xmas="o"] .xm-hat{--at:translate(61.6px,4.7px) rotate(-8deg) scale(.86)}
+.xm-hat{transform:var(--at);transform-origin:0 0;
+  animation:xm-drop .8s cubic-bezier(.3,.7,.3,1) .3s backwards}
+@keyframes xm-drop{
+  0%{transform:translateY(-22px) var(--at) rotate(-16deg);opacity:0}
+  55%{transform:translateY(0) var(--at) rotate(5deg);opacity:1}
+  78%{transform:translateY(-1.5px) var(--at) rotate(-3deg)}
+  100%{transform:translateY(0) var(--at) rotate(0deg)}
+}
+@media (hover:hover){
+  .logo[data-xmas]:hover .xm-hat{animation:xm-nod .6s ease-in-out}
+}
+@keyframes xm-nod{
+  0%,100%{transform:var(--at) rotate(0deg)}
+  30%{transform:var(--at) rotate(-9deg)}
+  65%{transform:var(--at) rotate(6deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .logo[data-xmas] .xm-hat{animation:none}
+  .xm-snow i{animation:none;opacity:.8;top:calc(var(--h) * var(--rest))}
+}
 .head-actions{display:flex;align-items:center;gap:var(--spacing-8)}
 .head-icons{display:flex;align-items:center}
 .touch{position:relative;display:flex;align-items:center;justify-content:center;
@@ -2156,6 +2232,7 @@ img{display:block;max-width:100%}
   .header-inner{flex:none;width:min(1200px,calc(100% - 48px));margin-inline:auto;
     gap:var(--spacing-24)}
   .logo{margin-right:0}
+  .xm-snow{--h:80px}
   /* Figma TopNavigation(7629:212143) — 로고 옆 K-POP/캐릭터 텍스트 탭 */
   .hdr-genre{display:flex;align-items:center;gap:var(--spacing-8)}
   .hdr-genre-tab{font-size:16px;font-weight:600;line-height:1.5;color:var(--text-muted);
@@ -2691,6 +2768,16 @@ document.querySelectorAll('.newarrival-banner').forEach(function(banner){
   },{threshold:.3}).observe(banner);
 });
 
+// ----- 크리스마스 로고: ?xmas=symbol|o|snow|off 로 시안 비교 -----
+(function(){
+  var logo=document.querySelector('.logo[data-xmas]');
+  var v=new URLSearchParams(location.search).get('xmas');
+  if(!logo || ['symbol','o','snow','off'].indexOf(v)<0) return;
+  if(v!=='off'){ logo.setAttribute('data-xmas',v); return; }
+  logo.removeAttribute('data-xmas');
+  logo.querySelectorAll('.xm-snow,.xm-art').forEach(function(el){ el.remove(); });
+})();
+
 // ----- Fan's Pick: 순위가 순차적으로 차오르는 인터랙션 -----
 document.querySelectorAll('.podium').forEach(function(podium){
   var stands=[].slice.call(podium.querySelectorAll('.stand'));
@@ -2921,7 +3008,7 @@ def build() -> str:
   {build_notice_bar()}
   <header class="header">
     <div class="header-inner">
-      <a class="logo" href="https://shop.novera.town/" target="_blank" rel="noreferrer">{brand_svg('logo-novera-shop')}</a>
+      <a class="logo" href="https://shop.novera.town/" target="_blank" rel="noreferrer"{f' data-xmas="{XMAS_LOGO}"' if XMAS_LOGO else ''}>{header_logo()}</a>
       {build_header_genre_switch()}
       <a class="head-search" href="https://shop.novera.town/search" target="_blank" rel="noreferrer">{icon('Search', 20)}<span>검색어를 입력해 주세요</span></a>
       <div class="head-actions">
