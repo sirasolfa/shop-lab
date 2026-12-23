@@ -1431,7 +1431,8 @@ img{display:block;max-width:100%}
   100%{transform:translateY(0) var(--at) rotate(0deg)}
 }
 @media (hover:hover){
-  .logo[data-xmas]:hover .xm-hat{animation:xm-nod .6s ease-in-out}
+  /* xm-drop 을 함께 유지해야 호버를 떼도 등장 모션이 다시 돌지 않는다 */
+  .logo[data-xmas]:hover .xm-hat{animation:xm-drop .8s cubic-bezier(.3,.7,.3,1) .3s backwards,xm-nod .6s ease-in-out}
 }
 @keyframes xm-nod{
   0%,100%{transform:var(--at) rotate(0deg)}
