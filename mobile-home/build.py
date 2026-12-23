@@ -76,12 +76,9 @@ def header_logo() -> str:
         f'--rest:{o / t:.2f}"></i>'
         for x, d, t, o, sw in XMAS_FLAKES
     )
-    art = brand_svg("logo-xmas-overlay").replace(
-        "santa-hat.webp", datauri(ASSETS / "brand" / "santa-hat.webp")
-    )
     return (
         f'<span class="xm-snow" aria-hidden="true">{flakes}</span>'
-        f'{logo}{art}'
+        f'{logo}{brand_svg("logo-xmas-overlay")}'
     )
 
 

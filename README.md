@@ -142,7 +142,6 @@ NOVERA shop Collection(탭) → Footer → 장르 스위치(K-POP↔캐릭터) +
 ### 헤더 로고 크리스마스 베리에이션 (Figma `8145:116960`)
 
 원본 로고 SVG 는 그대로 두고 `assets/brand/logo-xmas-overlay.svg`(모자·쌓인 눈)와 CSS 눈송이를 겹친다.
-모자는 배경을 지운 사진 `assets/brand/santa-hat.webp` 를 쓰며 빌드할 때 인라인된다.
 `build.py` 의 `XMAS_LOGO` 로 고르고, 시즌이 끝나면 `None` 으로 바꿔 다시 빌드하면 평소 로고로 돌아간다.
 
 | `XMAS_LOGO` | 미리보기 | 내용 |
