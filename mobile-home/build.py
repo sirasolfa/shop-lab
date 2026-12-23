@@ -1407,7 +1407,7 @@ img{display:block;max-width:100%}
   -webkit-mask-image:linear-gradient(90deg,#000 75%,transparent);
   mask-image:linear-gradient(90deg,#000 75%,transparent)}
 /* 헤더가 흰 배경이라 눈송이는 흰색 대신 옅은 하늘색 */
-.xm-snow i{position:absolute;top:-6px;border-radius:50%;background:#B4CFFB;
+.xm-snow i{position:absolute;top:-6px;border-radius:50%;background:#D4E5FF;
   animation:xm-fall var(--t) linear var(--o) infinite}
 @keyframes xm-fall{
   0%{transform:translate(0,0);opacity:0}
@@ -1420,7 +1420,7 @@ img{display:block;max-width:100%}
 .logo[data-xmas="symbol"] .xm-hat,.logo[data-xmas="o"] .xm-hat{display:block}
 .logo[data-xmas="snow"] .xm-caps{display:block;transform:translateY(-1.3px)}
 /* 모자 위치: SVG(200x25) 좌표계. 등장할 때 위에서 툭 얹히고, 호버하면 까딱인다 */
-.logo[data-xmas="symbol"] .xm-hat{--at:translate(11px,2.6px) rotate(-12deg) scale(1.15)}
+.logo[data-xmas="symbol"] .xm-hat{--at:translate(9.26px,3.19px) rotate(-8.2deg) scale(1.15)}
 .logo[data-xmas="o"] .xm-hat{--at:translate(61.4px,4.2px) rotate(-20deg) scale(.9)}
 .xm-hat{transform:var(--at);transform-origin:0 0;
   animation:xm-drop .8s cubic-bezier(.3,.7,.3,1) .3s backwards}
@@ -1440,7 +1440,7 @@ img{display:block;max-width:100%}
 }
 @media (prefers-reduced-motion:reduce){
   .logo[data-xmas] .xm-hat{animation:none}
-  .xm-snow i{animation:none;opacity:.8;top:calc(var(--h) * var(--rest))}
+  .xm-snow i{animation:none;top:calc(var(--h) * var(--rest))}
 }
 .head-actions{display:flex;align-items:center;gap:var(--spacing-8)}
 .head-icons{display:flex;align-items:center}
