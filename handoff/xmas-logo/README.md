@@ -15,7 +15,7 @@
 import { XmasLogo } from './XmasLogo';
 
 <a className="relative flex items-center text-2xl font-bold" aria-label="NOVERA Shop 홈으로 가기" href="/">
-  <XmasLogo until="2026-12-26T00:00:00+09:00">
+  <XmasLogo until="2027-01-01T00:00:00+09:00">
     <Image
       src="/logo-novera-shop.svg"
       alt="NOVERA Shop 홈으로 가기"
@@ -27,7 +27,7 @@ import { XmasLogo } from './XmasLogo';
 </a>
 ```
 
-`until` 날짜는 예시입니다. 실제 종료일을 정해 넣어 주세요.
+**노출 기간: 배포 즉시 ~ 2026년 12월 31일(KST).** 위 `until` 값이면 1월 1일 0시부터 기존 로고로 돌아가므로, 종료일에 맞춰 다시 배포할 필요가 없습니다.
 
 **`/logo-novera-shop.svg` 파일은 덮어쓰지 마세요.** 장바구니와 로그인 페이지도 같은 파일을 불러옵니다.
 
@@ -61,7 +61,6 @@ import { XmasLogo } from './XmasLogo';
 
 ## 확인이 필요한 것
 
-- [ ] 노출 기간
 - [ ] 적용 페이지. 홈과 검색은 같은 헤더 구조. 결제 화면은 제외 권장
 - [ ] `enabled` 에 연결할 플래그 유무
 - [ ] iPhone Safari, 삼성 인터넷 실제 기기 확인

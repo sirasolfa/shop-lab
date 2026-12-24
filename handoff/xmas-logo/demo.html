@@ -156,11 +156,11 @@ label{display:flex;gap:10px;align-items:flex-start;padding:7px 0}input{width:20p
 </div></header>
 <main>
 <section class="band"><div class="in"><h2>로고 이미지를 감싸기만 하면 돼요</h2>
-<p>두 파일을 같은 폴더에 넣고 헤더에 적용해요. 종료 날짜는 예시라 실제 일정으로 바꿔 주세요.</p>
+<p>두 파일을 같은 폴더에 넣고 헤더에 적용해요. <strong>노출 기간은 배포 즉시부터 2026년 12월 31일까지예요.</strong> 아래 값이면 1월 1일 0시부터 기존 로고로 돌아가서 다시 배포할 필요가 없어요.</p>
 <div class="file"><div class="fh"><b>적용 예시</b><button class="copy" data-t="c-use">복사</button></div><pre id="c-use" tabindex="0"><code>import { XmasLogo } from &#x27;./XmasLogo&#x27;;
 
 &lt;a className=&quot;relative flex items-center text-2xl font-bold&quot; aria-label=&quot;NOVERA Shop 홈으로 가기&quot; href=&quot;/&quot;&gt;
-  &lt;XmasLogo until=&quot;2026-12-26T00:00:00+09:00&quot;&gt;
+  &lt;XmasLogo until=&quot;2027-01-01T00:00:00+09:00&quot;&gt;
     &lt;Image
       src=&quot;/logo-novera-shop.svg&quot;
       alt=&quot;NOVERA Shop 홈으로 가기&quot;
@@ -179,7 +179,7 @@ label{display:flex;gap:10px;align-items:flex-start;padding:7px 0}input{width:20p
 <div><h2>운영 헤더에서 확인한 결과</h2><ul>
 <li>360·375·768·1440px에서 로고와 헤더의 크기, 위치가 그대로예요.</li><li>가로 스크롤이 생기지 않고, PC 눈 영역은 검색창 4px 앞에서 끝나요.</li><li>hydration 오류가 없어요(React 19).</li><li>종료 후, 시작 전, 플래그를 끈 상태, 잘못된 날짜에서는 기존 로고만 보여요.</li><li>JS와 CSS를 합쳐 압축 기준 약 3KB예요.</li></ul>
 <p>운영 홈을 로컬 Chromium에서 열고 컴포넌트를 얹어 본 결과예요. 운영 코드에 넣어 빌드해 본 것은 아니에요.</p></div></div></section>
-<section class="band"><div class="in two"><div><h2>정해야 할 것</h2><ul><li>노출 기간</li><li>적용 페이지. 홈과 검색은 같은 헤더 구조이고, 결제 화면은 빼는 걸 권해요.</li><li><code>enabled</code>에 연결할 플래그가 있는지</li><li>접근성 기준. 눈은 5초 넘게 움직이고 멈춤 버튼이 없어서, WCAG 2.2.2를 지켜야 한다면 반복 횟수를 제한해야 해요.</li></ul></div>
+<section class="band"><div class="in two"><div><h2>정해야 할 것</h2><ul><li>적용 페이지. 홈과 검색은 같은 헤더 구조이고, 결제 화면은 빼는 걸 권해요.</li><li><code>enabled</code>에 연결할 플래그가 있는지</li><li>접근성 기준. 눈은 5초 넘게 움직이고 멈춤 버튼이 없어서, WCAG 2.2.2를 지켜야 한다면 반복 횟수를 제한해야 해요.</li></ul></div>
 <div><h2>배포 전 확인</h2>
 <label><input type="checkbox" id="q1">iPhone Safari 실제 기기</label><label><input type="checkbox" id="q2">삼성 인터넷 실제 기기</label><label><input type="checkbox" id="q3">페이지를 이동해도 모자가 다시 떨어지지 않음</label><label><input type="checkbox" id="q4">상단 띠배너를 닫았을 때</label><label><input type="checkbox" id="q5">스크롤로 헤더가 고정됐을 때</label>
 <p>체크 표시는 이 브라우저에만 저장돼요.</p></div></div></section>
