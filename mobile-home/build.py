@@ -1083,6 +1083,14 @@ def build_notice_bar() -> str:
 </div>"""
 
 
+# 담긴 상품 수 — 헤더 뱃지와 데스크톱 패널이 같이 쓴다. 운영처럼 0 이면 헤더 뱃지는 숨긴다.
+CART_COUNT = 0
+
+
+def cart_badge() -> str:
+    return f'<span class="push-badge">{CART_COUNT}</span>' if CART_COUNT else ""
+
+
 def build_cart_panel() -> str:
     """Figma 5477:75370 cart-sidebar-sticky — 데스크톱 우측 320px 장바구니 패널.
     프로토타입이라 담긴 상품이 없는 Empty 상태만 그린다."""
@@ -1100,7 +1108,7 @@ def build_cart_panel() -> str:
     <div class="cart-head">
       <div class="cart-title-row">
         <p class="cart-title">장바구니</p>
-        <span class="cart-count">0</span>
+        <span class="cart-count">{CART_COUNT}</span>
       </div>
       <label class="cart-all"><span class="cart-check"></span><span>전체 선택</span></label>
     </div>
@@ -2721,7 +2729,7 @@ def build() -> str:
         <div class="head-icons">
           <a class="touch touch--mobile" href="https://shop.novera.town/search" target="_blank" rel="noreferrer" aria-label="검색">{icon('Search', 20)}</a>
           <a class="touch touch--desktop" href="https://shop.novera.town/mypage/likes" target="_blank" rel="noreferrer" aria-label="좋아요">{icon('Heart', 20)}</a>
-          <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}<span class="push-badge">2</span></a>
+          <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}{cart_badge()}</a>
         </div>
         {build_lang_menu()}
         <a class="head-cta" href="https://shop.novera.town/sign-in" target="_blank" rel="noreferrer">회원가입 | 로그인</a>
