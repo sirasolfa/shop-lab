@@ -308,18 +308,21 @@ COLLECTIONS_KPOP = [
 CAT_TABS_KPOP = [
     ("HOME", True, False),
     ("LIVE MD", False, True),
+    ("SPHERE", False, False),
     ("COLLECTION", False, False),
     ("ARTIST", False, False),
-    ("SPHERE", False, True),
 ]
 # 캐릭터 홈은 LIVE MD(비디오콜·팬사인 등 아이돌 이벤트) 구좌가 없어 탭에서 빼고,
 # "아티스트" 대신 IP 단위를 가리키는 "브랜드"로 라벨을 바꿔 쓴다.
 CAT_TABS_CHARACTER = [
     ("HOME", True, False),
+    ("SPHERE", False, False),
     ("COLLECTION", False, False),
     ("브랜드", False, False),
-    ("SPHERE", False, True),
 ]
+# 운영 사이트처럼 SPHERE 탭은 진행 중인 이벤트 페이지를 새 탭으로 연다
+DISNEY_PAGE = "disney/index.html"
+CAT_TAB_LINKS = {"SPHERE": DISNEY_PAGE}
 
 # Figma 5612:54824 / Main Banner(5664:102707·102734·102763·102792) 4장.
 # bg 는 각 슬라이드 Background Image 프레임의 그라디언트 실측값 — 사진이 없어도
@@ -335,7 +338,7 @@ DISNEY_BANNER = dict(
     title="웨딩 에디션으로 찾아온<br>미키 &amp; 미니 마우스",
     bg="#a80010",
     img=("main_disney",),
-    href="disney/index.html")
+    href=DISNEY_PAGE)
 
 MAIN_BANNERS = [
     DISNEY_BANNER,
@@ -871,6 +874,12 @@ def build_cat_tabs(items: list[tuple], genre: str) -> str:
     for label, active, new in items:
         cls = " is-active" if active else ""
         badge = '<span class="tab-n">N</span>' if new else ""
+        if label in CAT_TAB_LINKS:
+            out.append(
+                f'<a class="tab" href="{CAT_TAB_LINKS[label]}" target="_blank" rel="noreferrer">'
+                f'<span class="tab-label">{esc(label)}{badge}</span><span class="tab-underline"></span></a>'
+            )
+            continue
         out.append(
             f'<button class="tab{cls}" type="button"><span class="tab-label">{esc(label)}{badge}</span>'
             '<span class="tab-underline"></span></button>'
@@ -1043,19 +1052,43 @@ MD_SUB_CHARACTER = [
 # 쓴다 — 운영 사이트엔 LIVE MD 하위 카테고리가 따로 없어, 펼치면 실제 LIVE MD
 # 카테고리로 가는 링크 한 줄만 보여준다.
 LIVEMD_SUB = [("LIVE MD 전체보기", f"{SITE}/categories/PCTGY3")]
+# SPHERE 하위 메뉴 — 운영 사이트 사이드바 실측(2026-12-28). 순서·이름·LIVE/END 상태를
+# 그대로 옮겼다. 디즈니만 운영 페이지 대신 이 저장소의 프로토타입으로 연결한다.
+SPHERE_SUB = [
+    ("디즈니 스타라이트 빌리지", DISNEY_PAGE, "LIVE"),
+    ("귀멸의 칼날 1", f"{SITE}/sphere/1", "END"),
+    ("윤종신", f"{SITE}/sphere/2", "END"),
+    ("귀멸의 칼날 운영 안내", f"{SITE}/kimetsu_ex_kr", "END"),
+    ("다날스퀘어 in 성수", f"{SITE}/danal-square", "END"),
+    ("귀멸의 칼날 2", f"{SITE}/sphere/3", "END"),
+]
+
+
+def sub_links(items, cls: str) -> str:
+    """사이드바·드로어 아코디언의 하위 링크. 세 번째 값(LIVE/END)이 있으면 상태 뱃지를 단다."""
+    out = []
+    for label, href, *status in items:
+        st = status[0] if status else ""
+        badge = f'<span class="nav-st nav-st--{st.lower()}">{st}</span>' if st else ""
+        end = " is-end" if st == "END" else ""
+        out.append(f'<a class="{cls}{end}" href="{href}" target="_blank" rel="noreferrer">{esc(label)}{badge}</a>')
+    return "".join(out)
+
+
 SIDENAV_KPOP = [
     dict(icon="home", label="HOME", kind="link", href=f"{SITE}/"),
     dict(icon="album", label="ALBUM", kind="accordion", items=ALBUM_SUB),
     dict(icon="md", label="MD", kind="accordion", items=MD_SUB_KPOP),
     dict(icon="livemd", label="LIVE MD", kind="accordion", items=LIVEMD_SUB),
+    dict(icon="sphere", label="SPHERE", kind="accordion", items=SPHERE_SUB),
     dict(icon="collection", label="COLLECTION", kind="link", href=f"{SITE}/exhibitions"),
     dict(icon="profile", label="ARTIST", kind="link", href=f"{SITE}/artists"),
 ]
 SIDENAV_CHARACTER = [
     dict(icon="home", label="HOME", kind="link", href=f"{SITE}/"),
     dict(icon="md", label="MD", kind="accordion", items=MD_SUB_CHARACTER),
+    dict(icon="sphere", label="SPHERE", kind="accordion", items=SPHERE_SUB),
     dict(icon="collection", label="COLLECTION", kind="link", href=f"{SITE}/exhibitions"),
-    dict(icon="sphere", label="SPHERE", kind="link", href=f"{SITE}/sphere/3", new=True),
 ]
 
 
@@ -1069,10 +1102,7 @@ def build_sidenav(items: list[dict], genre: str) -> str:
     rows = []
     for i, it in enumerate(items):
         if it["kind"] == "accordion":
-            subs = "".join(
-                f'<a class="sn-sub-item" href="{href}" target="_blank" rel="noreferrer">{esc(label)}</a>'
-                for label, href in it["items"]
-            )
+            subs = sub_links(it["items"], "sn-sub-item")
             rows.append(f"""<div class="sn-accordion">
   <button class="sn-item sn-accordion-trigger" type="button" aria-expanded="false">
     <span class="sn-item-main">{sidenav_icon(it['icon'])}<span class="sn-label">{esc(it['label'])}</span></span>
@@ -1123,10 +1153,7 @@ def build_drawer() -> str:
         rows = []
         for it in items:
             if it["kind"] == "accordion":
-                subs = "".join(
-                    f'<a class="dw-sub-item" href="{href}" target="_blank" rel="noreferrer">{esc(label)}</a>'
-                    for label, href in it["items"]
-                )
+                subs = sub_links(it["items"], "dw-sub-item")
                 rows.append(f"""<div class="dw-accordion">
   <button class="dw-item dw-accordion-trigger" type="button" aria-expanded="false">
     <span class="dw-item-label">{esc(it['label'])}</span>
@@ -1423,6 +1450,13 @@ img{display:block;max-width:100%}
 .sn-sub-item{padding:var(--spacing-8) 0;color:var(--text-tertiary);
   font-size:13px;font-weight:500;line-height:1.4}
 .sn-sub-item:hover{color:var(--text-primary)}
+/* SPHERE 하위 메뉴의 진행 상태 — 운영 사이트 실측. 끝난 항목은 줄 전체를 50% 로 흐린다 */
+.nav-st{display:inline-block;margin-left:6px;padding:1px var(--spacing-4);
+  border-radius:var(--rounded-xxs);font-size:10px;font-weight:600;line-height:1.5;
+  letter-spacing:var(--tracking-1);vertical-align:1px}
+.nav-st--live{background:var(--bg-primary);color:var(--brand1-default)}
+.nav-st--end{background:var(--bg-gray);color:var(--gray-800)}
+.sn-sub-item.is-end,.dw-sub-item.is-end{opacity:.5}
 
 /* ---------- 상단 고지 배너 (Figma Inline Banner 5439:86728) ---------- */
 /* 텍스트는 배너 폭 기준 중앙, 닫기 버튼은 우측 20px 절대배치 -- 텍스트가 길어져도
@@ -2936,7 +2970,7 @@ document.querySelectorAll('.sn-accordion-trigger, .dw-accordion-trigger').forEac
 // 장르별로 탭 구성이 달라(캐릭터는 LIVE MD 없음·ARTIST 대신 브랜드) nav 가 두 개라,
 // 활성 상태 토글도 그 nav 안에서만 묶는다.
 document.querySelectorAll('.tabbar--category').forEach(function(bar){
-  var tabs=[].slice.call(bar.querySelectorAll('.tab'));
+  var tabs=[].slice.call(bar.querySelectorAll('button.tab'));   // 링크 탭(SPHERE)은 새 탭으로 열리므로 뺀다
   tabs.forEach(function(t){
     t.addEventListener('click',function(){
       tabs.forEach(function(x){ x.classList.toggle('is-active', x===t); });
