@@ -1176,7 +1176,7 @@ def build_lang_menu() -> str:
         else:
             rows += f'<li><button class="lang-opt is-active" type="button" aria-current="true">{inner}</button></li>'
     return f"""<div class="lang-wrap" id="langWrap">
-          <button class="lang" type="button" id="langBtn" aria-expanded="false" aria-controls="langMenu">{icon('Globe', 16)}KO</button>
+          <button class="lang" type="button" id="langBtn" aria-expanded="false" aria-controls="langMenu">{icon('Globe', 18)}KO<svg class="ico lang-caret" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M10.8 14.9C11.4 15.7 12.6 15.7 13.2 14.9L16.2 10.9C16.94 9.91 16.24 8.5 15 8.5H9C7.76 8.5 7.06 9.91 7.8 10.9L10.8 14.9Z"/></svg></button>
           <ul class="lang-menu" id="langMenu" aria-label="언어 목록" hidden>{rows}</ul>
         </div>"""
 
@@ -1451,7 +1451,7 @@ img{display:block;max-width:100%}
 .head-actions{display:flex;align-items:center;gap:var(--spacing-8)}
 .head-icons{display:flex;align-items:center}
 .touch{position:relative;display:flex;align-items:center;justify-content:center;
-  padding:var(--spacing-8);color:var(--icon-primary)}
+  padding:var(--spacing-8);border-radius:8px;color:#171c24}   /* 운영 모바일 헤더 실측 */
 .push-badge{
   position:absolute;top:0;right:0;min-width:16px;height:16px;padding:0 3px;
   display:flex;align-items:center;justify-content:center;border-radius:var(--rounded-full);
@@ -1459,12 +1459,13 @@ img{display:block;max-width:100%}
   font-size:10px;font-weight:700;letter-spacing:var(--tracking-1);line-height:1.4;
 }
 .lang{
-  display:flex;align-items:center;gap:var(--spacing-4);
+  display:flex;align-items:center;gap:8px;
   height:var(--componentSize-sm-height);padding:0 var(--spacing-12) 0 var(--spacing-8);
   border-radius:var(--rounded-xs);background:var(--bg-gray);
-  font-size:12px;font-weight:600;letter-spacing:var(--tracking-1);color:var(--text-secondary);
+  font-size:12px;font-weight:600;letter-spacing:var(--tracking-1);color:#4b5465;
 }
-.lang .ico{color:var(--icon-secondary)}
+.lang .ico{color:currentColor}
+.lang-caret{display:none}
 .lang-wrap{position:relative}
 .lang-menu{position:absolute;right:0;top:100%;z-index:50;width:176px;margin:4px 0 0;padding:6px;
   list-style:none;border-radius:12px;background:var(--bg-default);
@@ -2130,9 +2131,16 @@ img{display:block;max-width:100%}
   .hs-clear{width:28px}
   .hs-clear[hidden]{display:none}
   .toast{top:132px}
-  .head-actions{gap:var(--spacing-12)}
+  .head-actions{gap:var(--spacing-8)}
   .touch--mobile{display:none}
   .touch--desktop{display:flex}
+  /* 운영 데스크톱 헤더 실측: 터치 영역 56, 아이콘 24, 언어 버튼은 아래 화살표 포함 */
+  .touch{width:56px;height:56px;padding:0;color:#4b5465}
+  .touch:hover{background:#fcfdff}
+  .touch .ico{width:24px;height:24px}
+  .touch .push-badge{top:8px;right:8px}
+  .lang{padding:0 8px 0 12px}
+  .lang-caret{display:block}
   .head-cta{display:inline-flex;align-items:center;justify-content:center;
     height:var(--componentSize-sm-height);padding:0 var(--spacing-12);
     border-radius:var(--rounded-xs);background:var(--brand1-default);color:var(--text-inverse);
@@ -2728,6 +2736,7 @@ def build() -> str:
       <div class="head-actions">
         <div class="head-icons">
           <a class="touch touch--mobile" href="https://shop.novera.town/search" target="_blank" rel="noreferrer" aria-label="검색">{icon('Search', 20)}</a>
+          <a class="touch touch--desktop" href="https://shop.novera.town/mypage" target="_blank" rel="noreferrer" aria-label="마이페이지">{icon('User', 20)}</a>
           <a class="touch touch--desktop" href="https://shop.novera.town/mypage/likes" target="_blank" rel="noreferrer" aria-label="좋아요">{icon('Heart', 20)}</a>
           <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}{cart_badge()}</a>
         </div>
