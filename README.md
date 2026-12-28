@@ -280,10 +280,12 @@ pill 과 같은 역할, 데스크톱 헤더 전용 모양). 모바일 드로어(
 |---|---|---|
 | ALBUM | CD · Vinyl · DVD/Blu-ray · Digital | *(없음 — 캐릭터 홈엔 음반이 없음)* |
 | MD | 응원봉 · 포토/카드 · 의류 (아이돌 이벤트형) | 피규어/인형 · 리빙 · 문구 · 악세사리 (캐릭터 홈 퀵메뉴와 동일 분류) |
-| 그 외 | LIVE MD(N) · SPHERE(N) · COLLECTION · ARTIST | COLLECTION · SPHERE(N) |
+| SPHERE | 디즈니 스타라이트 빌리지(LIVE) · 지난 이벤트 5개(END) | 같음 |
+| 그 외 | LIVE MD · COLLECTION · ARTIST | COLLECTION |
 
-SPHERE 링크가 가리키던 `/kimetsu_ex_kr` 은 이제 존재하지 않는 경로라, 실제 사이트에서
-확인한 현재 운영 중인 캠페인 `shop.novera.town/sphere/3` 로 바로잡았습니다.
+SPHERE 는 운영 사이트(2026-12-28 확인)와 같은 자리(COLLECTION 앞)에 같은 하위 메뉴와 LIVE/END
+상태로 둡니다. 디즈니 항목과 모바일 상단 SPHERE 탭은 이 저장소의 디즈니 프로토타입(`disney/`)을,
+나머지는 운영 페이지를 새 탭으로 엽니다.
 
 사이드바(`SIDENAV_KPOP`/`SIDENAV_CHARACTER`)와 드로어(`DRAWER_KPOP`/`DRAWER_CHARACTER`)는
 같은 트리 데이터에서 나옵니다. 둘 다 DOM 에 두 장르분을 모두 그려 두고 `[hidden]` 으로
