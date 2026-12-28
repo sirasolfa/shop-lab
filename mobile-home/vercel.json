@@ -1,8 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "buildCommand": "mkdir -p public && cp NOVERA_shop_home_mobile.html public/index.html",
+  "buildCommand": "mkdir -p public && cp NOVERA_shop_home_mobile.html public/index.html && cp -R disney public/disney",
   "outputDirectory": "public",
+  "trailingSlash": true,
   "installCommand": "echo no dependencies",
   "headers": [
     {
