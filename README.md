@@ -8,6 +8,7 @@ NOVERA shop 관련 코드를 모아 두는 저장소입니다.
 | | |
 |---|---|
 | 프로토타입 | [`mobile-home/`](mobile-home) — 빌드하면 에셋까지 인라인된 **단일 HTML** 하나가 나옵니다 |
+| 디즈니 이벤트 페이지 | [`mobile-home/disney/`](mobile-home/disney) — Disney Starlight Village 이벤트 페이지(웨딩 오픈 버전) 프로토타입. 홈 메인 배너 첫 장에서 연결되고, 주소는 [`/disney/`](https://novera-shop-proto.vercel.app/disney/) |
 | 이미지 빌더 | [`image-builder/`](image-builder) — 운영 이미지(컬렉션 배너·띠배너·상품·아티스트 썸네일)를 기준 사이즈대로 만드는 사내 툴. Vercel `shop-internal` 프로젝트로 따로 배포 |
 | 디자인 시스템 문서 | [`sirasolfa/design-system`](https://github.com/sirasolfa/design-system) — NDS 토큰·컴포넌트·패턴 |
 | 배포 | Vercel — [`vercel.json`](vercel.json) |
@@ -65,6 +66,10 @@ mobile-home/
 │   ├── banner/                     # 메인·인라인·컬렉션 배너
 │   ├── brand/                      # 로고 / SNS SVG
 │   └── prod/                       # 상품 썸네일
+├── disney/                         # 디즈니 이벤트 페이지 프로토타입 (빌드 없이 그대로 배포)
+│   ├── index.html
+│   ├── assets/                     # 페이지 이미지
+│   └── fonts/                      # 서브셋 폰트
 └── NOVERA_shop_home_mobile.html    # 빌드 결과물 (단일 파일, 그대로 열면 동작)
 ```
 
@@ -83,11 +88,14 @@ cd mobile-home && python3 build.py
 `public/index.html` 로 옮기는 것뿐이라 별도 런타임이 필요 없습니다.
 
 ```
-buildCommand : mkdir -p public && cp <빌드결과 HTML> public/index.html
+buildCommand : mkdir -p public && cp <빌드결과 HTML> public/index.html && cp -R <disney 폴더> public/disney
 outputDirectory : public
 ```
 
-HTML 은 에셋을 전부 data URI 로 품고 있어 이 파일 하나면 완결됩니다. 소스를 고쳤다면
+디즈니 페이지는 이미지를 상대 경로로 부르기 때문에 `trailingSlash` 를 켜 두었습니다.
+`/disney` 로 들어와도 `/disney/` 로 넘어가 이미지가 깨지지 않습니다.
+
+홈 HTML 은 에셋을 전부 data URI 로 품고 있어 이 파일 하나면 완결됩니다. 소스를 고쳤다면
 **커밋 전에 `python3 build.py` 를 돌려** 산출물을 갱신해야 배포본에 반영됩니다.
 
 ### 데스크톱 브레이크포인트 (Figma `5461:140412`)

@@ -326,7 +326,19 @@ CAT_TABS_CHARACTER = [
 # 배너가 시안의 톤 그대로 서 있게 하는 바탕이다.
 # img 는 Figma Background Image 레이어 export(375x320 @3x) 파일명.
 # export 에 그라디언트가 이미 구워져 있어 bg 는 이미지가 없을 때의 바탕으로만 남는다.
+#
+# 맨 앞의 디즈니 배너는 시안에 없는 추가분이다 — 디즈니 이벤트 페이지 프로토타입
+# (disney/)으로 들어가는 입구. href 가 있는 배너는 누르면 등록 화면 대신 그 주소로 간다.
+# 이미지는 디즈니 페이지 룩북 사진을 375x320 비율로 자른 것이다.
+DISNEY_BANNER = dict(
+    kind="disney", label="Disney Starlight Village",
+    title="웨딩 에디션으로 찾아온<br>미키 &amp; 미니 마우스",
+    bg="#a80010",
+    img=("main_disney",),
+    href="disney/index.html")
+
 MAIN_BANNERS = [
+    DISNEY_BANNER,
     dict(kind="vari", label="1st SINGLE [Dear]",
          title="VARI(베리)<br>VIDEO CALL EVENT",
          bg="linear-gradient(180deg,#ebfcff 0%,#08a2c2 100%)",
@@ -360,6 +372,7 @@ MAIN_BANNERS = [
 # 합성본으로 교체해 그대로 맞춘다. col_km(Collection 히어로용 가로 배너)과는
 # 별개 에셋이다 — 같은 원화를 다른 비율/페이드로 쓰는 다른 구좌라 공유하면 안 된다.
 MAIN_BANNERS_CHARACTER = [
+    DISNEY_BANNER,
     dict(kind="kimetsu-char", label="전집중, 귀살대 주목!",
          title="귀멸의 칼날 굿즈<br>COLLECTION Open!",
          bg="#05060b",
@@ -441,9 +454,14 @@ def build_banners(banners=None) -> str:
     for i, b in enumerate(banners):
         src = find_img("banner", *b["img"])
         img = f'<img src="{src}" alt="">' if src else ""
+        if b.get("href"):
+            attrs = (f'role="link" tabindex="0" data-go="{b["href"]}"\n'
+                     f'     aria-label="메인 배너 {i + 1} — 이벤트 페이지로 이동"')
+        else:
+            attrs = (f'role="button" tabindex="0"\n'
+                     f'     aria-label="메인 배너 {i + 1} — 눌러서 배너 등록 화면 열기"')
         out.append(
-            f"""<div class="mb-slide" data-slide="{i}" role="button" tabindex="0"
-     aria-label="메인 배너 {i + 1} — 눌러서 배너 등록 화면 열기">
+            f"""<div class="mb-slide" data-slide="{i}" {attrs}>
   <div class="mb-bg mb-bg--{b['kind']}" style="background:{b['bg']}">{img}</div>
   <div class="mb-dim"></div>
   <div class="mb-bottom">
@@ -2765,12 +2783,18 @@ function initMainBanner(track, box){
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
 
   document.querySelectorAll('.mb-slide').forEach(function(sl){
+    // data-go 가 있는 배너(디즈니)는 등록 화면 대신 연결된 페이지로 이동한다
+    function act(){
+      var to=sl.getAttribute('data-go');
+      if(to){ location.href=to; return; }
+      open(parseInt(sl.getAttribute('data-slide'),10)||0);
+    }
     sl.addEventListener('click',function(){
       if(window.NoveraBanner.swiped()) return;        // 스와이프 제스처는 무시
-      open(parseInt(sl.getAttribute('data-slide'),10)||0);
+      act();
     });
     sl.addEventListener('keydown',function(e){
-      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(parseInt(sl.getAttribute('data-slide'),10)||0); }
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); }
     });
   });
 })();
