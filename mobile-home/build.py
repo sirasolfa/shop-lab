@@ -2143,10 +2143,10 @@ img{display:block;max-width:100%}
   .lang-caret{display:block}
   .head-cta{display:inline-flex;align-items:center;justify-content:center;
     height:var(--componentSize-sm-height);padding:0 var(--spacing-12);
-    border-radius:var(--rounded-xs);background:var(--brand1-default);color:var(--text-inverse);
+    border-radius:8px;background:var(--brand1-default);color:var(--text-inverse);
     font-size:12px;font-weight:600;line-height:1.5;letter-spacing:var(--tracking-1);
     white-space:nowrap}
-  .head-cta:hover{background:var(--brand1-strong)}
+  .head-cta:hover{background:#6f94ff}
 
   /* 사이드바가 내비게이션을 대신하므로 카테고리 탭바와 하단 탭바(+ 그 위 장르
      스위치 pill)는 감춘다 */
@@ -2741,7 +2741,7 @@ def build() -> str:
           <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}{cart_badge()}</a>
         </div>
         {build_lang_menu()}
-        <a class="head-cta" href="https://shop.novera.town/sign-in" target="_blank" rel="noreferrer">회원가입 | 로그인</a>
+        <a class="head-cta" href="https://shop.novera.town/sign-in" target="_blank" rel="noreferrer">회원가입/로그인</a>
       </div>
     </div>
   </header>
