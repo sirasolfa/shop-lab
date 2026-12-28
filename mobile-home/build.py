@@ -233,12 +233,11 @@ PODIUM = [
 
 # "나의 최애 아티스트를 찜해 보세요!" — Figma 7703:231973 Participation section
 # (2026-11 업데이트로 신설). Fan's Pick TOP3(PODIUM)와 같은 랭킹 순위를 TOP5 로
-# 늘려 그대로 이어 쓴다 — 1위(NCT)만 처음부터 찜한 상태로 시작하는 것도 시안 그대로.
-# aespa·IVE 는 아직 아바타 사진이 없어(시안도 "ae"/"IVE" 이니셜 자리표시) 찜하기
-# 버튼을 실제로 눌렀을 때 하트가 채워지는 인터렉션은 awish-btn(JS)이 새로 담당하고,
-# 상품 카드의 기존 찜 토글(.pcard-wish)은 그대로 둔다.
+# 늘려 그대로 이어 쓴다. 시안은 1위(NCT)가 찜한 상태지만, 비로그인 운영 동작에 맞춰
+# 모두 "찜하기" 상태로 두고 누르면 로그인 팝업을 띄운다.
+# aespa·IVE 는 아직 아바타 사진이 없다(시안도 "ae"/"IVE" 이니셜 자리표시).
 ARTIST_WISH = [
-    dict(key="nct", name="NCT", count=12456, rank="1위", liked=True),
+    dict(key="nct", name="NCT", count=12456, rank="1위", liked=False),
     dict(key="seventeen", name="SEVENTEEN", count=9820, rank="2위", liked=False),
     dict(key="kep1er", name="Kep1er", count=8120, rank="3위", liked=False),
     dict(key="aespa", name="aespa", count=7640, rank="4위", liked=False),
@@ -249,7 +248,7 @@ ARTIST_WISH = [
 # "아티스트" 대신 "브랜드"로 부르는 건 캐릭터 홈 상단 탭(CAT_TABS_CHARACTER)에서
 # ARTIST -> 브랜드로 이미 바꾼 것과 같은 맥락이다.
 ARTIST_WISH_CHARACTER = [
-    dict(key="demonslayer", name="Demon Slayer", count=12456, rank="1위", liked=True),
+    dict(key="demonslayer", name="Demon Slayer", count=12456, rank="1위", liked=False),
     dict(key="zofriends", name="ZO&FRIENDS", count=9820, rank="2위", liked=False),
     dict(key="hatsunemiku", name="HATSUNE MIKU", count=8120, rank="3위", liked=False),
 ]
@@ -736,8 +735,8 @@ def build_podium(items=None) -> str:
 
 def build_artist_wish(items=None, noun: str = "아티스트") -> str:
     """'나의 최애 아티스트를 찜해 보세요!' — Figma 7703:231973 Participation section.
-    1위 카드만 처음부터 찜한 상태(파란 테두리 + '찜 완료!')로 시작하고 나머지는
-    빈 하트 '찜하기' 상태 — 실제로 버튼을 누르면 두 상태를 오간다(awish-btn, JS).
+    비로그인 화면이라 모두 빈 하트 '찜하기' 상태이고, 누르면 로그인 팝업이 뜬다.
+    liked=True 를 주면 찜한 상태(파란 테두리 + '찜 완료!')로 그린다.
     캐릭터 홈에서는 noun="브랜드" 로 불러 상단 탭(CAT_TABS_CHARACTER)의 ARTIST ->
     브랜드 변경과 같은 표현을 쓴다."""
     items = ARTIST_WISH if items is None else items
@@ -749,8 +748,7 @@ def build_artist_wish(items=None, noun: str = "아티스트") -> str:
             else f'<span class="awish-avatar-ph">{esc(a["name"][:2])}</span>'
         )
         liked = bool(a.get("liked"))
-        base_count = a["count"] - 1 if liked else a["count"]  # JS 는 이 기준치에 ±1 한다
-        cards.append(f"""<div class="awish-card{' is-liked' if liked else ''}" data-count="{base_count}" data-key="{a['key']}">
+        cards.append(f"""<div class="awish-card{' is-liked' if liked else ''}">
   <span class="awish-rank">{esc(a['rank'])}</span>
   <span class="awish-avatar">{avatar}</span>
   <p class="awish-name">{esc(a['name'])}</p>
@@ -2680,7 +2678,7 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
   });
 })();
 
-// ----- 상품 찜 → 로그인 팝업 (비로그인 상태의 운영과 동일) -----
+// ----- 상품·아티스트 찜 → 로그인 팝업 (비로그인 상태의 운영과 동일) -----
 (function(){
   var modal=document.getElementById('loginModal'), cancel=document.getElementById('loginCancel');
   var path='/', lastFocus=null;
@@ -2689,10 +2687,11 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
     modal.hidden=true;
     if(lastFocus) lastFocus.focus({preventScroll:true});
   }
-  document.querySelectorAll('.pcard-wish').forEach(function(b){
+  document.querySelectorAll('.pcard-wish, .awish-btn').forEach(function(b){
     b.addEventListener('click',function(e){
       e.preventDefault(); e.stopPropagation();
-      path=new URL(b.closest('.pcard').href).pathname;
+      var card=b.closest('.pcard');
+      path=card ? new URL(card.href).pathname : '/artists';   // 로그인 후 돌아갈 운영 경로
       lastFocus=b; modal.hidden=false; cancel.focus({preventScroll:true});
     });
   });
@@ -2704,49 +2703,6 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
   modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
 })();
-
-// ----- 아티스트 찜하기 (나의 최애 아티스트를 찜해 보세요!) -----
-// 버튼을 실제로 눌렀을 때만 하트가 채워지는 신규 인터렉션 — 카드째 is-liked 를
-// 토글해 테두리·버튼 배경·라벨·하트 아이콘·찜 수치가 한번에 바뀐다. 같은 아티스트가
-// "당신의 최애는?" 순위(.stand)에도 있으면 그쪽 찜 수치도 함께 업카운트된다.
-function awishBumpStand(key, delta){
-  var stand=document.querySelector('.stand[data-key="'+key+'"]');
-  if(!stand) return;
-  var el=stand.querySelector('.count');
-  if(!el) return;
-  var to=(parseInt(el.getAttribute('data-to'),10)||0) + delta;
-  el.setAttribute('data-to', to);
-  var podium=stand.closest('.podium');
-  // 시상대가 이미 화면에 들어와 카운트업을 마친 상태라면(.is-in) 관전자가 보는 그 자리에서
-  // 바로 새 숫자로 짧게 틱 애니메이션 — 아직 안 들어왔다면 data-to 만 갱신해 두고
-  // IntersectionObserver 가 처음 들어올 때 새 합계로 카운트업하게 둔다.
-  if(podium && podium.classList.contains('is-in')){
-    var from=parseInt((el.textContent||'0').replace(/[^0-9]/g,''),10) || 0;
-    var dur=400, t0=null;
-    function step(ts){
-      if(t0===null) t0=ts;
-      var p=Math.min(1,(ts-t0)/dur);
-      el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-p,3))).toLocaleString('ko-KR');
-      if(p<1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-}
-document.querySelectorAll('.awish-btn').forEach(function(btn){
-  var card=btn.closest('.awish-card');
-  if(!card) return;
-  var key=card.getAttribute('data-key');
-  var base=parseInt(card.getAttribute('data-count'),10) || 0;
-  var num=card.querySelector('.awish-count-num');
-  var label=btn.querySelector('.awish-label');
-  btn.addEventListener('click',function(){
-    var on=card.classList.toggle('is-liked');
-    btn.setAttribute('aria-pressed', String(on));
-    if(label) label.textContent = on ? '찜 완료!' : '찜하기';
-    if(num) num.textContent = (base + (on ? 1 : 0)).toLocaleString('ko-KR');
-    if(key) awishBumpStand(key, on ? 1 : -1);
-  });
-});
 """
 
 
