@@ -320,9 +320,17 @@ CAT_TABS_CHARACTER = [
     ("COLLECTION", False, False),
     ("브랜드", False, False),
 ]
+SITE = "https://shop.novera.town"
 # 운영 사이트처럼 SPHERE 탭은 진행 중인 이벤트 페이지를 새 탭으로 연다
 DISNEY_PAGE = "disney/index.html"
-CAT_TAB_LINKS = {"SPHERE": DISNEY_PAGE}
+# 운영처럼 탭을 누르면 해당 카테고리로 이동한다. HOME 만 이 화면에 남아 맨 위로 올라간다.
+CAT_TAB_LINKS = {
+    "SPHERE": DISNEY_PAGE,
+    "LIVE MD": f"{SITE}/categories/PCTGY3",
+    "COLLECTION": f"{SITE}/exhibitions",
+    "ARTIST": f"{SITE}/artists",
+    "브랜드": f"{SITE}/artists",
+}
 
 # Figma 5612:54824 / Main Banner(5664:102707·102734·102763·102792) 4장.
 # bg 는 각 슬라이드 Background Image 프레임의 그라디언트 실측값 — 사진이 없어도
@@ -1022,7 +1030,6 @@ def build_banner_sheet() -> str:
 <div class="bn-toast" id="bnToast">{icon('CircleCheckFill', 16)}<span id="bnToastMsg">배너가 적용되었어요</span></div>"""
 
 
-SITE = "https://shop.novera.town"
 
 # 카테고리 실측 — shop.novera.town 운영 서버 직접 확인(2026-10-27).
 # ALBUM(PCTGY1)/MD(PCTGY2) 서브카테고리를 실제 코드 그대로 쓰고, MD 쪽은 성격에 따라
@@ -1265,6 +1272,36 @@ def build_bottom_nav() -> str:
 </nav>"""
 
 
+# 언어 메뉴 — 운영 헤더 실측(2026-12-28). 번역본은 없으므로 한국어 외에는 운영 페이지로 보낸다.
+LANGS = [
+    ("한국어", "한국어", None),
+    ("日本語", "일본어", f"{SITE}/ja"),
+    ("ENG", "영어", f"{SITE}/en"),
+    ("Español", "스페인어", f"{SITE}/es"),
+]
+
+
+def build_lang_menu() -> str:
+    rows = ""
+    for name, sub, href in LANGS:
+        inner = f'<span class="lang-name">{name}</span><span class="lang-sub">{sub}</span>'
+        if href:
+            rows += f'<li><a class="lang-opt" href="{href}" target="_blank" rel="noreferrer">{inner}</a></li>'
+        else:
+            rows += f'<li><button class="lang-opt is-active" type="button" aria-current="true">{inner}</button></li>'
+    return f"""<div class="lang-wrap" id="langWrap">
+          <button class="lang" type="button" id="langBtn" aria-expanded="false" aria-controls="langMenu">{icon('Globe', 16)}KO</button>
+          <ul class="lang-menu" id="langMenu" aria-label="언어 목록" hidden>{rows}</ul>
+        </div>"""
+
+
+def build_to_top() -> str:
+    """맨 위로 버튼 — 운영과 같은 위치·크기·노출 조건(스크롤 300px 초과, 불투명도 50%)."""
+    return """<button class="to-top" type="button" id="toTop" aria-label="맨 위로">
+  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 33V7.5M11 16.5L20 7.5L29 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>"""
+
+
 GENRE_TABS = [("kpop", "K-POP"), ("character", "캐릭터")]
 
 
@@ -1405,7 +1442,7 @@ img{display:block;max-width:100%}
 
 .app{
   position:relative;width:100%;max-width:var(--maxw);min-height:100vh;
-  background:var(--bg-default);overflow-x:hidden;
+  background:var(--bg-default);overflow-x:clip;   /* hidden 은 스크롤 컨테이너가 되어 헤더·탭의 sticky 가 풀린다 */
   box-shadow:0 0 40px rgba(23,28,36,.12);
   padding-bottom:calc(80px + env(safe-area-inset-bottom));
 }
@@ -1542,6 +1579,24 @@ img{display:block;max-width:100%}
   font-size:12px;font-weight:600;letter-spacing:var(--tracking-1);color:var(--text-secondary);
 }
 .lang .ico{color:var(--icon-secondary)}
+.lang-wrap{position:relative}
+.lang-menu{position:absolute;right:0;top:100%;z-index:50;width:176px;margin:4px 0 0;padding:6px;
+  list-style:none;border-radius:12px;background:var(--bg-default);
+  box-shadow:0 0 1px rgba(23,28,36,.08),0 1px 4px rgba(23,28,36,.08),0 2px 8px rgba(23,28,36,.12)}
+.lang-menu[hidden]{display:none}
+.lang-opt{display:flex;flex-direction:column;gap:2px;width:100%;padding:6px 12px;border-radius:6px;
+  text-align:left;line-height:1.4;letter-spacing:var(--tracking-1)}
+.lang-opt:hover,.lang-opt.is-active{background:var(--bg-gray)}
+.lang-name{font-size:13px;font-weight:600;color:var(--text-secondary)}
+.lang-sub{font-size:12px;color:var(--text-tertiary)}
+
+/* ---------- 맨 위로 ---------- */
+.to-top{position:fixed;right:20px;bottom:100px;z-index:39;width:48px;height:48px;padding:10px;
+  border:1px solid #E8ECF5;border-radius:var(--rounded-full);background:#fff;color:#475569;
+  box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+  opacity:0;pointer-events:none;visibility:hidden;transition:opacity .15s,visibility .15s}
+.to-top.is-on{opacity:.5;pointer-events:auto;visibility:visible}
+.to-top.is-on:hover{opacity:1}
 
 /* ---------- 좌측 사이드 드로어 ---------- */
 /* 스크림/드로어는 .app 이 아니라 뷰포트 기준으로 띄운다 -- .app 은 overflow-x:hidden
@@ -2341,6 +2396,8 @@ img{display:block;max-width:100%}
      스위치 pill)는 감춘다 */
   .tabbar--category{display:none}
   .bottom-fixed{display:none}
+  .to-top{right:48px;bottom:40px}
+  .lang-menu{width:216px}
 
   /* ---- Main Body 3단 그리드 ---- */
   .app-body{
@@ -2975,9 +3032,31 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
     t.addEventListener('click',function(){
       tabs.forEach(function(x){ x.classList.toggle('is-active', x===t); });
       t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+      if(t.textContent.trim()==='HOME') window.scrollTo({top:0,behavior:'smooth'});
     });
   });
 });
+
+// ----- 언어 메뉴 -----
+(function(){
+  var wrap=document.getElementById('langWrap'), btn=document.getElementById('langBtn'),
+      menu=document.getElementById('langMenu');
+  if(!wrap||!btn||!menu) return;
+  function set(open){ menu.hidden=!open; btn.setAttribute('aria-expanded', String(open)); }
+  btn.addEventListener('click',function(){ set(menu.hidden); });
+  menu.addEventListener('click',function(){ set(false); });
+  document.addEventListener('click',function(e){ if(!wrap.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+})();
+
+// ----- 맨 위로 -----
+(function(){
+  var btn=document.getElementById('toTop');
+  if(!btn) return;
+  function update(){ btn.classList.toggle('is-on', window.scrollY>300); }
+  window.addEventListener('scroll',update,{passive:true}); update();
+  btn.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+})();
 
 // ----- 상단 고지 배너 닫기 -----
 (function(){
@@ -3106,7 +3185,7 @@ def build() -> str:
           <a class="touch touch--desktop" href="https://shop.novera.town/mypage/likes" target="_blank" rel="noreferrer" aria-label="좋아요">{icon('Heart', 20)}</a>
           <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}<span class="push-badge">2</span></a>
         </div>
-        <button class="lang" type="button">{icon('Globe', 16)}KO</button>
+        {build_lang_menu()}
         <a class="head-cta" href="https://shop.novera.town/sign-in" target="_blank" rel="noreferrer">회원가입 | 로그인</a>
       </div>
     </div>
@@ -3184,6 +3263,7 @@ def build() -> str:
     {build_genre_switch()}
     {build_bottom_nav()}
   </div>
+  {build_to_top()}
   {build_banner_sheet()}
 </div>
 {build_drawer()}"""

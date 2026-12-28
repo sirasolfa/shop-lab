@@ -133,6 +133,15 @@ TopNavigation → 카테고리 탭 → **[K-POP 홈]** 메인 배너(자동 슬�
 Fan's Pick!(TOP 3) → Now Trending → New Arrival → 인라인 배너 →
 NOVERA shop Collection(탭) → Footer → 장르 스위치(K-POP↔캐릭터) + BottomNavigation
 
+### 운영과 맞춘 동작 (2026-12-28, `shop.novera.town` 실측)
+
+| 동작 | 내용 |
+|---|---|
+| 모바일 헤더·카테고리 탭 | 스크롤해도 상단에 고정. `.app` 의 `overflow-x:hidden` 이 sticky 를 풀고 있어 `clip` 으로 변경 |
+| 언어 메뉴 | KO 버튼을 누르면 한국어·日本語·ENG·Español 목록이 열린다. 번역본이 없어 다른 언어는 운영 페이지를 새 탭으로 연다 |
+| 맨 위로 버튼 | 300px 넘게 스크롤하면 나타난다 |
+| 카테고리 탭 | HOME 외 탭은 운영의 해당 페이지를 새 탭으로 연다 |
+
 ### 장르 스위치 — K-POP ↔ 캐릭터 (Figma `5612:55057` / `5620:56659`)
 
 바텀 내비게이션 위에 붙는 캡슐형 세그먼트로 홈 콘텐츠 전체를 통째로 갈아 끼웁니다.
