@@ -320,9 +320,17 @@ CAT_TABS_CHARACTER = [
     ("COLLECTION", False, False),
     ("브랜드", False, False),
 ]
+SITE = "https://shop.novera.town"
 # 운영 사이트처럼 SPHERE 탭은 진행 중인 이벤트 페이지를 새 탭으로 연다
 DISNEY_PAGE = "disney/index.html"
-CAT_TAB_LINKS = {"SPHERE": DISNEY_PAGE}
+# 운영처럼 탭을 누르면 해당 카테고리로 이동한다. HOME 만 이 화면에 남아 맨 위로 올라간다.
+CAT_TAB_LINKS = {
+    "SPHERE": DISNEY_PAGE,
+    "LIVE MD": f"{SITE}/categories/PCTGY3",
+    "COLLECTION": f"{SITE}/exhibitions",
+    "ARTIST": f"{SITE}/artists",
+    "브랜드": f"{SITE}/artists",
+}
 
 # Figma 5612:54824 / Main Banner(5664:102707·102734·102763·102792) 4장.
 # bg 는 각 슬라이드 Background Image 프레임의 그라디언트 실측값 — 사진이 없어도
@@ -331,7 +339,7 @@ CAT_TAB_LINKS = {"SPHERE": DISNEY_PAGE}
 # export 에 그라디언트가 이미 구워져 있어 bg 는 이미지가 없을 때의 바탕으로만 남는다.
 #
 # 맨 앞의 디즈니 배너는 시안에 없는 추가분이다 — 디즈니 이벤트 페이지 프로토타입
-# (disney/)으로 들어가는 입구. href 가 있는 배너는 누르면 등록 화면 대신 그 주소로 간다.
+# (disney/)으로 들어가는 입구. href 가 있는 배너는 누르면 그 주소로 간다.
 # 이미지는 디즈니 페이지 룩북 사진을 375x320 비율로 자른 것이다.
 DISNEY_BANNER = dict(
     kind="disney", label="Disney Starlight Village",
@@ -345,19 +353,19 @@ MAIN_BANNERS = [
     dict(kind="vari", label="1st SINGLE [Dear]",
          title="VARI(베리)<br>VIDEO CALL EVENT",
          bg="linear-gradient(180deg,#ebfcff 0%,#08a2c2 100%)",
-         img=("main_vari",)),
+         img=("main_vari",), href=f"{SITE}/search?query=VARI"),
     dict(kind="kimetsu", label="코스모시 x 귀멸의 칼날",
          title="코스모시와 함께<br>전집중전 전시 팝업 관람!",
          bg="linear-gradient(180deg,#6ac3f0 42.57%,#0072e4 100%)",
-         img=("main_kimetsu",)),
+         img=("main_kimetsu",), href=f"{SITE}/kimetsu_ex_kr"),
     dict(kind="beboys", label="1st SINGLE [BE:2]",
          title="BE BOYS (비보이즈)<br>UNIT CALL EVENT",
          bg="linear-gradient(180deg,#d1e9ff 0%,#1871bf 100%)",
-         img=("main_beboys",)),
+         img=("main_beboys",), href=f"{SITE}/search?query=BE%20BOYS"),
     dict(kind="coupon", label="WELCOME COUPON",
          title="회원가입만 해도<br>전상품 1,000원 즉시 할인!",
          bg="linear-gradient(180deg,#ebfcff 0%,#08a2c2 100%)",
-         img=("main_coupon",)),
+         img=("main_coupon",), href=f"{SITE}/sign-in"),
 ]
 
 # ============================================================
@@ -379,15 +387,15 @@ MAIN_BANNERS_CHARACTER = [
     dict(kind="kimetsu-char", label="전집중, 귀살대 주목!",
          title="귀멸의 칼날 굿즈<br>COLLECTION Open!",
          bg="#05060b",
-         img=("main_km_char",)),
+         img=("main_km_char",), href=f"{SITE}/exhibitions/7"),
     dict(kind="zo-char", label="서툴러서 더 완벽한 친구들",
          title="ZO&FRIENDS<br>LUCKY COLLECTION",
          bg="linear-gradient(180deg,#6ac3f0 42.57%,#0072e4 100%)",
-         img=("main_zo_char_bg",)),
+         img=("main_zo_char_bg",), href=f"{SITE}/exhibitions"),
     dict(kind="coupon", label="WELCOME COUPON",
          title="회원가입만 해도<br>전상품 1,000원 즉시 할인!",
          bg="linear-gradient(180deg,#ebfcff 0%,#08a2c2 100%)",
-         img=("main_coupon",)),
+         img=("main_coupon",), href=f"{SITE}/sign-in"),
 ]
 
 # 퀵메뉴 — Figma 상에서도 아직 아이콘 없이 빈 그라디언트 사각형(qm-sq 기본 배경)
@@ -457,12 +465,8 @@ def build_banners(banners=None) -> str:
     for i, b in enumerate(banners):
         src = find_img("banner", *b["img"])
         img = f'<img src="{src}" alt="">' if src else ""
-        if b.get("href"):
-            attrs = (f'role="link" tabindex="0" data-go="{b["href"]}"\n'
-                     f'     aria-label="메인 배너 {i + 1} — 이벤트 페이지로 이동"')
-        else:
-            attrs = (f'role="button" tabindex="0"\n'
-                     f'     aria-label="메인 배너 {i + 1} — 눌러서 배너 등록 화면 열기"')
+        attrs = (f'role="link" tabindex="0" data-go="{b["href"]}"\n'
+                 f'     aria-label="메인 배너 {i + 1} — 연결된 페이지로 이동"')
         out.append(
             f"""<div class="mb-slide" data-slide="{i}" {attrs}>
   <div class="mb-bg mb-bg--{b['kind']}" style="background:{b['bg']}">{img}</div>
@@ -944,85 +948,33 @@ def build_footer() -> str:
 </footer>"""
 
 
-def build_banner_sheet() -> str:
-    """메인 배너를 누르면 열리는 어드민 등록 시트.
-    배경 이미지 + 텍스트만 입력하면 딤/타이포/페이지네이션은 자동 합성된다."""
-    return f"""<div class="scrim" id="bnScrim" hidden></div>
-<section class="sheet" id="bnSheet" role="dialog" aria-modal="true" aria-labelledby="bnSheetTitle" hidden>
-  <div class="sheet-grip"></div>
-  <header class="sheet-head">
-    <div class="sheet-head-text">
-      <h2 class="sheet-title" id="bnSheetTitle">메인 배너 등록</h2>
-      <p class="sheet-desc">배경 이미지와 텍스트만 입력하면 나머지는 자동으로 만들어져요.</p>
-    </div>
-    <button class="sheet-close" type="button" id="bnClose" aria-label="닫기">{icon('X', 20)}</button>
-  </header>
-
-  <div class="sheet-body">
-    <div class="field">
-      <p class="field-label">미리보기</p>
-      <div class="bn-preview" id="bnPreview">
-        <div class="mb-bg mb-bg--coupon"><img id="bnPvImg" src="" alt=""></div>
-        <div class="mb-dim"></div>
-        <div class="mb-bottom mb-bottom--preview">
-          <div class="mb-text">
-            <p class="mb-label" id="bnPvLabel"></p>
-            <p class="mb-title" id="bnPvTitle"></p>
-          </div>
-          <div class="mb-pagination-inline"><span class="mb-page-cur" id="bnPvPage">01</span><span class="mb-page-sep">|</span><span class="mb-page-tot">{len(MAIN_BANNERS):02d}</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="field">
-      <p class="field-label">배경 이미지<span class="field-req">필수</span></p>
-      <label class="upload" for="bnFile">
-        <input type="file" id="bnFile" accept="image/*" hidden>
-        <span class="upload-thumb"><img id="bnThumb" src="" alt=""></span>
-        <span class="upload-text">
-          <span class="upload-title">이미지 업로드</span>
-          <span class="upload-hint">권장 750×640 (2x) · JPG / PNG / WebP</span>
-        </span>
-      </label>
-      <p class="upload-check" id="bnCheck" hidden></p>
-    </div>
-
-    <div class="field">
-      <p class="field-label">라벨<span class="field-count" id="bnLabelCount">0/24</span></p>
-      <input class="input" id="bnLabel" maxlength="24" placeholder="예) WELCOME COUPON">
-    </div>
-
-    <div class="field">
-      <p class="field-label">타이틀<span class="field-count" id="bnTitleCount">0/60</span></p>
-      <textarea class="input input--area" id="bnTitle" rows="2" maxlength="60"
-        placeholder="예) 회원가입만 해도&#10;전상품 1,000원 즉시 할인!"></textarea>
-    </div>
-
-    <div class="field">
-      <p class="field-label">연결 링크<span class="field-hint">선택</span></p>
-      <input class="input" id="bnLink" placeholder="https://shop.novera.town/...">
-    </div>
-
-    <div class="auto-note">
-      <p class="auto-note-title">{icon('Notice', 16)}자동으로 적용되는 항목</p>
-      <ul class="auto-note-list">
-        <li>업로드한 이미지가 배너 전체를 꽉 채움 (가로세로 비율은 유지, 넘치는 부분만 크롭)</li>
-        <li>하단 그라데이션 딤 (0% → 16% → 64%)</li>
-        <li>라벨 12·SemiBold / 타이틀 20·Bold 타이포와 좌우 여백</li>
-        <li>슬라이드 순번 페이지네이션과 4초 자동 롤링</li>
-      </ul>
+def build_login_modal() -> str:
+    """비로그인 찜하기 팝업 — 운영 실측(2026-12-28)."""
+    return f"""<div class="modal-scrim" id="loginModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle" aria-describedby="loginDesc">
+    <button class="modal-close" type="button" id="loginClose" aria-label="닫기">{icon('X', 20)}</button>
+    <h2 class="modal-title" id="loginTitle">로그인 필요</h2>
+    <p class="modal-desc" id="loginDesc">찜하기 기능을 사용하려면 로그인이 필요합니다.</p>
+    <div class="modal-foot">
+      <button class="modal-btn" type="button" id="loginCancel">취소</button>
+      <button class="modal-btn modal-btn--dark" type="button" id="loginGo">로그인</button>
     </div>
   </div>
-
-  <footer class="sheet-foot">
-    <button class="btn btn--ghost" type="button" id="bnCancel">취소</button>
-    <button class="btn btn--solid" type="button" id="bnApply">배너 적용</button>
-  </footer>
-</section>
-<div class="bn-toast" id="bnToast">{icon('CircleCheckFill', 16)}<span id="bnToastMsg">배너가 적용되었어요</span></div>"""
+</div>
+<div class="toast" id="toast" role="status">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="1.8"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <span id="toastMsg"></span>
+</div>"""
 
 
-SITE = "https://shop.novera.town"
+def build_search() -> str:
+    """데스크톱 헤더 검색 필드 — 운영 실측(2026-12-28). 결과는 운영 검색 페이지에서 연다."""
+    return f"""<form class="head-search" id="headSearch" action="{SITE}/search" target="_blank" role="search" novalidate>
+        <input class="hs-input" id="hsInput" type="search" name="query" placeholder="검색어를 입력해 주세요" aria-label="검색" autocomplete="off">
+        <button class="hs-btn hs-clear" type="button" id="hsClear" aria-label="입력 내용 지우기" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M9 9l6 6M15 9l-6 6" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button class="hs-btn" type="submit" aria-label="검색">{icon('Search', 20)}</button>
+      </form>"""
+
 
 # 카테고리 실측 — shop.novera.town 운영 서버 직접 확인(2026-10-27).
 # ALBUM(PCTGY1)/MD(PCTGY2) 서브카테고리를 실제 코드 그대로 쓰고, MD 쪽은 성격에 따라
@@ -1065,7 +1017,7 @@ SPHERE_SUB = [
 
 
 def sub_links(items, cls: str) -> str:
-    """사이드바·드로어 아코디언의 하위 링크. 세 번째 값(LIVE/END)이 있으면 상태 뱃지를 단다."""
+    """사이드바 아코디언의 하위 링크. 세 번째 값(LIVE/END)이 있으면 상태 뱃지를 단다."""
     out = []
     for label, href, *status in items:
         st = status[0] if status else ""
@@ -1077,16 +1029,16 @@ def sub_links(items, cls: str) -> str:
 
 SIDENAV_KPOP = [
     dict(icon="home", label="HOME", kind="link", href=f"{SITE}/"),
-    dict(icon="album", label="ALBUM", kind="accordion", items=ALBUM_SUB),
-    dict(icon="md", label="MD", kind="accordion", items=MD_SUB_KPOP),
-    dict(icon="livemd", label="LIVE MD", kind="accordion", items=LIVEMD_SUB),
+    dict(icon="album", label="ALBUM", kind="accordion", href=f"{SITE}/categories/PCTGY1", items=ALBUM_SUB),
+    dict(icon="md", label="MD", kind="accordion", href=f"{SITE}/categories/PCTGY2", items=MD_SUB_KPOP),
+    dict(icon="livemd", label="LIVE MD", kind="accordion", href=f"{SITE}/categories/PCTGY3", items=LIVEMD_SUB),
     dict(icon="sphere", label="SPHERE", kind="accordion", items=SPHERE_SUB),
     dict(icon="collection", label="COLLECTION", kind="link", href=f"{SITE}/exhibitions"),
     dict(icon="profile", label="ARTIST", kind="link", href=f"{SITE}/artists"),
 ]
 SIDENAV_CHARACTER = [
     dict(icon="home", label="HOME", kind="link", href=f"{SITE}/"),
-    dict(icon="md", label="MD", kind="accordion", items=MD_SUB_CHARACTER),
+    dict(icon="md", label="MD", kind="accordion", href=f"{SITE}/categories/PCTGY2", items=MD_SUB_CHARACTER),
     dict(icon="sphere", label="SPHERE", kind="accordion", items=SPHERE_SUB),
     dict(icon="collection", label="COLLECTION", kind="link", href=f"{SITE}/exhibitions"),
 ]
@@ -1103,8 +1055,9 @@ def build_sidenav(items: list[dict], genre: str) -> str:
     for i, it in enumerate(items):
         if it["kind"] == "accordion":
             subs = sub_links(it["items"], "sn-sub-item")
+            go = f' data-href="{it["href"]}"' if it.get("href") else ""
             rows.append(f"""<div class="sn-accordion">
-  <button class="sn-item sn-accordion-trigger" type="button" aria-expanded="false">
+  <button class="sn-item sn-accordion-trigger" type="button" aria-expanded="false"{go}>
     <span class="sn-item-main">{sidenav_icon(it['icon'])}<span class="sn-label">{esc(it['label'])}</span></span>
     <span class="sn-chevron">{icon('ChevronRight', 16)}</span>
   </button>
@@ -1130,67 +1083,6 @@ def build_notice_bar() -> str:
   <p class="noticebar-text">디자인 시안으로 제작된 프로토타입입니다.</p>
   <button class="noticebar-close" type="button" id="noticeClose" aria-label="안내 닫기">{icon('X', 20)}</button>
 </div>"""
-
-
-# 모바일 드로어 — 사이드바와 같은 트리(SIDENAV_KPOP/CHARACTER)를 쓰되 "홈" 항목만
-# 뺀다(드로어 헤더에 이미 로고 = 홈 링크가 있다).
-DRAWER_KPOP = [it for it in SIDENAV_KPOP if it["icon"] != "home"]
-DRAWER_CHARACTER = [it for it in SIDENAV_CHARACTER if it["icon"] != "home"]
-
-DRAWER_UTIL = [
-    ("User", "로그인", f"{SITE}/sign-in"),
-    ("Heart", "좋아요", f"{SITE}/mypage/likes"),
-    ("Bag", "장바구니", f"{SITE}/carts"),
-]
-
-
-def build_drawer() -> str:
-    """좌측 사이드 드로어 내비게이션. 헤더의 햄버거 버튼으로 열고,
-    스크림 탭 / ESC / 링크 선택 시 닫힌다. 라벨·링크는 사이드바(SIDENAV_KPOP/
-    CHARACTER)와 같은 트리를 공유 — ALBUM·MD 는 아코디언으로 서브카테고리를 편다.
-    두 장르 메뉴를 모두 그려 두고 장르 스위치로 보이는 쪽만 바꾼다."""
-    def build_menu(items, genre):
-        rows = []
-        for it in items:
-            if it["kind"] == "accordion":
-                subs = sub_links(it["items"], "dw-sub-item")
-                rows.append(f"""<div class="dw-accordion">
-  <button class="dw-item dw-accordion-trigger" type="button" aria-expanded="false">
-    <span class="dw-item-label">{esc(it['label'])}</span>
-    {icon('ChevronRight', 16, 'dw-caret dw-chevron')}
-  </button>
-  <div class="dw-sub" hidden>{subs}</div>
-</div>""")
-            else:
-                badge = '<span class="dw-n">N</span>' if it.get("new") else ""
-                rows.append(
-                    f'<a class="dw-item" href="{it["href"]}" target="_blank" rel="noreferrer">'
-                    f'<span class="dw-item-label">{esc(it["label"])}{badge}</span>'
-                    f'{icon("ChevronRight", 16, "dw-caret")}</a>'
-                )
-        hidden = "" if genre == "kpop" else " hidden"
-        return f'<nav class="dw-menu home-genre-nav" data-genre="{genre}"{hidden}>{"".join(rows)}</nav>'
-
-    menu = build_menu(DRAWER_KPOP, "kpop") + build_menu(DRAWER_CHARACTER, "character")
-    util = "".join(
-        f'<a class="dw-util" href="{href}" target="_blank" rel="noreferrer">'
-        f'{icon(ic, 20)}<span>{esc(label)}</span></a>'
-        for ic, label, href in DRAWER_UTIL
-    )
-    return f"""<div class="dw-scrim" id="dwScrim" hidden></div>
-<aside class="drawer" id="drawer" aria-label="전체 메뉴" aria-hidden="true" hidden>
-  <header class="dw-head">
-    <a class="dw-logo" href="{SITE}/" target="_blank" rel="noreferrer">{brand_svg('logo-novera-shop')}</a>
-    <button class="dw-close" type="button" id="dwClose" aria-label="메뉴 닫기">{icon('X', 20)}</button>
-  </header>
-  <div class="dw-search">{icon('Search', 18)}<span>검색어를 입력해 주세요</span></div>
-  {menu}
-  <div class="dw-divider"></div>
-  <nav class="dw-utils">{util}</nav>
-  <div class="dw-foot">
-    <button class="lang" type="button">{icon('Globe', 16)}KO</button>
-  </div>
-</aside>"""
 
 
 def build_cart_panel() -> str:
@@ -1244,25 +1136,50 @@ def build_cart_panel() -> str:
 
 
 def build_bottom_nav() -> str:
-    # (아이콘, 라벨, 활성, 링크|None, 요소 id) — 카테고리는 링크 없이 사이드 드로어를 연다
     items = [
-        ("HomeFill", "홈", True, f"{SITE}/", None),
-        ("Category", "카테고리", False, None, "dwOpen"),
-        ("Heart", "좋아요", False, f"{SITE}/mypage/likes", None),
-        ("User", "마이", False, f"{SITE}/mypage", None),
+        ("HomeFill", "홈", True, f"{SITE}/"),
+        ("Category", "카테고리", False, f"{SITE}/category"),
+        ("Heart", "좋아요", False, f"{SITE}/mypage/likes"),
+        ("User", "마이", False, f"{SITE}/mypage"),
     ]
     cells = ""
-    for ic, label, act, href, el_id in items:
+    for ic, label, act, href in items:
         cls = f'bn-item{" is-active" if act else ""}'
-        inner = f'{icon(ic, 24)}<span>{esc(label)}</span>'
-        if href:
-            cells += f'<a class="{cls}" href="{href}" target="_blank" rel="noreferrer">{inner}</a>'
-        else:
-            attrs = ' id="dwOpen" aria-controls="drawer" aria-expanded="false"' if el_id else ""
-            cells += f'<button class="{cls}" type="button"{attrs}>{inner}</button>'
+        cells += (f'<a class="{cls}" href="{href}" target="_blank" rel="noreferrer">'
+                  f'{icon(ic, 24)}<span>{esc(label)}</span></a>')
     return f"""<nav class="bottomnav" id="bottomnav">
   <div class="bn-items">{cells}</div>
 </nav>"""
+
+
+# 언어 메뉴 — 운영 헤더 실측(2026-12-28). 번역본은 없으므로 한국어 외에는 운영 페이지로 보낸다.
+LANGS = [
+    ("한국어", "한국어", None),
+    ("日本語", "일본어", f"{SITE}/ja"),
+    ("ENG", "영어", f"{SITE}/en"),
+    ("Español", "스페인어", f"{SITE}/es"),
+]
+
+
+def build_lang_menu() -> str:
+    rows = ""
+    for name, sub, href in LANGS:
+        inner = f'<span class="lang-name">{name}</span><span class="lang-sub">{sub}</span>'
+        if href:
+            rows += f'<li><a class="lang-opt" href="{href}" target="_blank" rel="noreferrer">{inner}</a></li>'
+        else:
+            rows += f'<li><button class="lang-opt is-active" type="button" aria-current="true">{inner}</button></li>'
+    return f"""<div class="lang-wrap" id="langWrap">
+          <button class="lang" type="button" id="langBtn" aria-expanded="false" aria-controls="langMenu">{icon('Globe', 16)}KO</button>
+          <ul class="lang-menu" id="langMenu" aria-label="언어 목록" hidden>{rows}</ul>
+        </div>"""
+
+
+def build_to_top() -> str:
+    """맨 위로 버튼 — 운영과 같은 위치·크기·노출 조건(스크롤 300px 초과, 불투명도 50%)."""
+    return """<button class="to-top" type="button" id="toTop" aria-label="맨 위로">
+  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M20 33V7.5M11 16.5L20 7.5L29 16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>"""
 
 
 GENRE_TABS = [("kpop", "K-POP"), ("character", "캐릭터")]
@@ -1405,13 +1322,13 @@ img{display:block;max-width:100%}
 
 .app{
   position:relative;width:100%;max-width:var(--maxw);min-height:100vh;
-  background:var(--bg-default);overflow-x:hidden;
+  background:var(--bg-default);overflow-x:clip;   /* hidden 은 스크롤 컨테이너가 되어 헤더·탭의 sticky 가 풀린다 */
   box-shadow:0 0 40px rgba(23,28,36,.12);
   padding-bottom:calc(80px + env(safe-area-inset-bottom));
 }
 
 /* ---------- 사이드 내비게이션 (Figma Left Sidebar 5443:57347) ---------- */
-/* 데스크톱 브레이크포인트 아래에서는 숨기고 햄버거+드로어를 쓴다.
+/* 데스크톱 브레이크포인트 아래에서는 숨기고 상단 탭·하단 카테고리로 이동한다.
    데스크톱 레이아웃은 파일 하단 "Desktop 반응형" 블록에서 한꺼번에 다룬다 */
 .sidenav{display:none}
 .cartpanel{display:none}
@@ -1456,7 +1373,7 @@ img{display:block;max-width:100%}
   letter-spacing:var(--tracking-1);vertical-align:1px}
 .nav-st--live{background:var(--bg-primary);color:var(--brand1-default)}
 .nav-st--end{background:var(--bg-gray);color:var(--gray-800)}
-.sn-sub-item.is-end,.dw-sub-item.is-end{opacity:.5}
+.sn-sub-item.is-end{opacity:.5}
 
 /* ---------- 상단 고지 배너 (Figma Inline Banner 5439:86728) ---------- */
 /* 텍스트는 배너 폭 기준 중앙, 닫기 버튼은 우측 20px 절대배치 -- 텍스트가 길어져도
@@ -1542,64 +1459,24 @@ img{display:block;max-width:100%}
   font-size:12px;font-weight:600;letter-spacing:var(--tracking-1);color:var(--text-secondary);
 }
 .lang .ico{color:var(--icon-secondary)}
+.lang-wrap{position:relative}
+.lang-menu{position:absolute;right:0;top:100%;z-index:50;width:176px;margin:4px 0 0;padding:6px;
+  list-style:none;border-radius:12px;background:var(--bg-default);
+  box-shadow:0 0 1px rgba(23,28,36,.08),0 1px 4px rgba(23,28,36,.08),0 2px 8px rgba(23,28,36,.12)}
+.lang-menu[hidden]{display:none}
+.lang-opt{display:flex;flex-direction:column;gap:2px;width:100%;padding:6px 12px;border-radius:6px;
+  text-align:left;line-height:1.4;letter-spacing:var(--tracking-1)}
+.lang-opt:hover,.lang-opt.is-active{background:var(--bg-gray)}
+.lang-name{font-size:13px;font-weight:600;color:var(--text-secondary)}
+.lang-sub{font-size:12px;color:var(--text-tertiary)}
 
-/* ---------- 좌측 사이드 드로어 ---------- */
-/* 스크림/드로어는 .app 이 아니라 뷰포트 기준으로 띄운다 -- .app 은 overflow-x:hidden
-   이라 그 안에 두면 닫힌 상태(translateX(-100%))가 잘려 애니메이션이 끊긴다 */
-.dw-scrim{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.28);
-  opacity:0;transition:opacity .28s ease}
-.dw-scrim.is-open{opacity:1}
-.drawer{
-  position:fixed;left:0;top:0;bottom:0;z-index:61;
-  width:min(320px,86vw);display:flex;flex-direction:column;
-  background:var(--bg-default);box-shadow:2px 0 24px rgba(23,28,36,.18);
-  transform:translateX(-100%);transition:transform .3s cubic-bezier(.32,.72,0,1);
-  overflow-y:auto;overscroll-behavior:contain;
-  padding-bottom:calc(var(--spacing-16) + env(safe-area-inset-bottom));
-}
-.drawer.is-open{transform:none}
-.dw-head{display:flex;align-items:center;justify-content:space-between;
-  height:52px;padding:var(--spacing-8) var(--spacing-16)}
-.dw-logo{display:flex}
-.dw-logo svg{width:132px;height:16px}
-.dw-close{display:flex;align-items:center;justify-content:center;
-  padding:var(--spacing-8);margin-right:calc(var(--spacing-8) * -1);color:var(--icon-primary)}
-.dw-search{display:flex;align-items:center;gap:var(--spacing-8);
-  margin:var(--spacing-8) var(--spacing-16) var(--spacing-12);
-  height:40px;padding:0 var(--spacing-12);border-radius:var(--rounded-sm);
-  background:var(--bg-gray);color:var(--text-muted);font-size:14px;line-height:1.4}
-.dw-search .ico{color:var(--icon-muted)}
-.dw-menu{display:flex;flex-direction:column;padding:0 var(--spacing-8)}
-.dw-item{display:flex;align-items:center;justify-content:space-between;gap:var(--spacing-8);
-  padding:var(--spacing-12) var(--spacing-8);border-radius:var(--rounded-sm)}
-.dw-item:active{background:var(--bg-gray)}
-.dw-item-label{display:flex;align-items:center;gap:var(--spacing-4);
-  font-size:16px;font-weight:600;line-height:1.4;letter-spacing:var(--tracking-1);
-  color:var(--text-primary)}
-.dw-n{padding:1px var(--spacing-4);border-radius:var(--rounded-xxs);
-  background:var(--bg-negative);color:var(--text-negative);
-  font-size:10px;font-weight:700;line-height:1.5}
-.dw-caret{color:var(--icon-muted)}
-.dw-divider{height:1px;margin:var(--spacing-12) var(--spacing-16);background:var(--gray-200)}
-/* ALBUM·MD 아코디언 (드로어) */
-.dw-accordion-trigger{width:100%;cursor:pointer}
-.dw-chevron{transform:rotate(90deg);transition:transform .2s ease}
-.dw-accordion.is-open .dw-chevron{transform:rotate(-90deg)}
-.dw-sub{display:flex;flex-direction:column;padding:0 var(--spacing-8) var(--spacing-8) var(--spacing-24)}
-.dw-sub[hidden]{display:none}
-.dw-sub-item{padding:var(--spacing-8);border-radius:var(--rounded-sm);
-  color:var(--text-tertiary);font-size:14px;font-weight:500;line-height:1.4}
-.dw-sub-item:active{background:var(--bg-gray);color:var(--text-primary)}
-.dw-utils{display:flex;flex-direction:column;padding:0 var(--spacing-8)}
-.dw-util{display:flex;align-items:center;gap:var(--spacing-12);
-  padding:var(--spacing-12) var(--spacing-8);border-radius:var(--rounded-sm);
-  font-size:14px;font-weight:600;line-height:1.4;color:var(--text-secondary)}
-.dw-util:active{background:var(--bg-gray)}
-.dw-util .ico{color:var(--icon-secondary)}
-.dw-foot{margin-top:auto;padding:var(--spacing-16) var(--spacing-16) 0}
-@media (prefers-reduced-motion:reduce){
-  .drawer,.dw-scrim{transition:none}
-}
+/* ---------- 맨 위로 ---------- */
+.to-top{position:fixed;right:20px;bottom:100px;z-index:39;width:48px;height:48px;padding:10px;
+  border:1px solid #E8ECF5;border-radius:var(--rounded-full);background:#fff;color:#475569;
+  box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);
+  opacity:0;pointer-events:none;visibility:hidden;transition:opacity .15s,visibility .15s}
+.to-top.is-on{opacity:.5;pointer-events:auto;visibility:visible}
+.to-top.is-on:hover{opacity:1}
 
 /* ---------- Components/Tabs ---------- */
 /* 구분선은 inset shadow — 높이(42px)에 영향 없이 풀블리드로 그림 */
@@ -2179,114 +2056,26 @@ img{display:block;max-width:100%}
 .bn-item.is-active span{color:var(--text-primary)}
 @media (prefers-reduced-motion:reduce){ .bottomnav{transition:none} }
 
-/* ---------- 어드민 배너 등록 시트 ---------- */
-.scrim{position:fixed;inset:0;z-index:50;background:var(--bg-dim);
-  opacity:0;transition:opacity .26s ease}
-.scrim.is-open{opacity:1}
-.sheet{
-  position:fixed;left:50%;bottom:0;z-index:51;width:100%;max-width:var(--maxw);
-  transform:translateX(-50%) translateY(100%);
-  transition:transform .32s cubic-bezier(.32,.72,0,1);
-  background:var(--bg-default);border-radius:var(--rounded-lg) var(--rounded-lg) 0 0;
-  max-height:92vh;display:flex;flex-direction:column;overflow:hidden;
-  box-shadow:0 -8px 32px rgba(23,28,36,.18);
-}
-.sheet.is-open{transform:translateX(-50%) translateY(0)}
-.sheet-grip{width:36px;height:4px;border-radius:var(--rounded-full);
-  background:var(--bg-gray-strong,var(--gray-300));margin:var(--spacing-8) auto 0}
-.sheet-head{display:flex;align-items:flex-start;gap:var(--spacing-12);
-  padding:var(--spacing-12) var(--gutter) var(--spacing-16)}
-.sheet-head-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.sheet-title{font-size:18px;font-weight:600;line-height:1.4;color:var(--text-primary)}
-.sheet-desc{font-size:12px;font-weight:400;line-height:1.4;letter-spacing:var(--tracking-1);
-  color:var(--text-tertiary)}
-.sheet-close{flex:none;padding:var(--spacing-8);margin:-8px -8px 0 0;color:var(--icon-secondary)}
-.sheet-body{flex:1;min-height:0;overflow-y:auto;padding:0 var(--gutter) var(--spacing-16);
-  display:flex;flex-direction:column;gap:var(--spacing-20)}
-.field{display:flex;flex-direction:column;gap:var(--spacing-8)}
-.field-label{display:flex;align-items:center;gap:var(--spacing-4);
-  font-size:13px;font-weight:600;line-height:1.4;letter-spacing:var(--tracking-1);
-  color:var(--text-secondary)}
-.field-req{padding:1px var(--spacing-4);border-radius:var(--rounded-xxs);
-  background:var(--bg-negative);color:var(--text-negative);
-  font-size:10px;font-weight:600;line-height:1.5}
-.field-hint{font-size:11px;font-weight:400;color:var(--text-muted)}
-.field-count{margin-left:auto;font-size:11px;font-weight:400;font-variant-numeric:tabular-nums;
-  color:var(--text-muted)}
-.field-count.is-near{color:var(--text-warning)}
-.field-count.is-full{color:var(--text-negative)}
-.bn-preview{position:relative;width:100%;aspect-ratio:375/320;overflow:hidden;
-  border-radius:var(--rounded-sm);background:var(--bg-muted)}
-/* 실제 배너와 동일한 .mb-bg--* img 규칙(세로 높이 기준 fill)을 그대로 물려받는다 --
-   미리보기만 다른 cover 규칙을 두면 실제 적용 결과와 달라 보이는 문제가 있었음 */
-.bn-preview .mb-bottom{bottom:20px}
-/* 등록 시트의 미리보기는 실제 배너와 달리 정적 목업이라 텍스트+페이지네이션을
-   한 줄(flex)로 같이 둔다 -- 실제 배너 쪽의 "고정 오버레이" 분리와는 무관 */
-.mb-bottom--preview{align-items:flex-end;gap:var(--spacing-24)}
-.mb-pagination-inline{display:flex;align-items:center;justify-content:center;gap:var(--spacing-4);
-  padding:2px;font-size:11px;letter-spacing:var(--tracking-1);line-height:1.4;
-  font-variant-numeric:tabular-nums;flex:none}
-.upload{display:flex;align-items:center;gap:var(--spacing-12);padding:var(--spacing-12);
-  border:1px dashed var(--border-default);border-radius:var(--rounded-sm);
-  background:var(--bg-subtler);cursor:pointer}
-.upload-thumb{flex:none;width:56px;height:48px;border-radius:var(--rounded-xs);
-  overflow:hidden;background:var(--bg-gray)}
-.upload-thumb img{width:100%;height:100%;object-fit:cover}
-.upload-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.upload-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--text-primary)}
-.upload-hint{font-size:11px;font-weight:400;line-height:1.4;color:var(--text-muted)}
-/* 업로드 이미지 사이즈 자동 체크 결과 */
-.upload-check{display:flex;align-items:center;gap:6px;padding:6px var(--spacing-4) 0;
-  font-size:12px;font-weight:600;line-height:1.4;letter-spacing:var(--tracking-1)}
-.upload-check .ico{flex:none}
-.upload-check--ok{color:var(--text-positive)}
-.upload-check--ok .ico{color:var(--icon-positive)}
-.upload-check--warn{color:var(--text-warning)}
-.upload-check--warn .ico{color:var(--icon-warning,var(--yellow-500))}
-.upload-check-dim{font-weight:400;color:var(--text-muted)}
-/* 업로드한 이미지는 배경색 없이 배너 전체를 꽉 채운다 -- 세로 높이 기준으로 커버,
-   원본 비율은 유지한 채 넘치는 부분만 크롭 */
-.mb-bg--custom img{width:100%;height:100%;object-fit:cover}
-.input{width:100%;min-height:var(--componentSize-md-height);
-  padding:var(--spacing-12);border:1px solid var(--border-default);
-  border-radius:var(--rounded-sm);background:var(--bg-default);
-  font-family:inherit;font-size:14px;font-weight:400;line-height:1.4;color:var(--text-primary)}
-.input::placeholder{color:var(--text-disabled)}
-.input:focus{outline:none;border-color:var(--brand1-default);
-  box-shadow:0 0 0 3px var(--brand1-soft)}
-.input--area{resize:none;line-height:1.5}
-.auto-note{padding:var(--spacing-12);border-radius:var(--rounded-md);background:var(--bg-gray);
-  display:flex;flex-direction:column;gap:6px}
-.auto-note-title{display:flex;align-items:center;gap:var(--spacing-4);
-  font-size:13px;font-weight:600;line-height:1.4;letter-spacing:var(--tracking-1);
-  color:var(--text-secondary)}
-.auto-note-title .ico{color:var(--icon-secondary)}
-.auto-note-list{list-style:none;display:flex;flex-direction:column;gap:2px}
-.auto-note-list li{position:relative;padding-left:10px;
-  font-size:12px;font-weight:400;line-height:1.5;letter-spacing:var(--tracking-1);
-  color:var(--text-tertiary)}
-.auto-note-list li::before{content:'';position:absolute;left:2px;top:8px;
-  width:3px;height:3px;border-radius:var(--rounded-full);background:var(--text-disabled)}
-.sheet-foot{display:flex;gap:var(--spacing-8);padding:var(--spacing-12) var(--gutter);
-  padding-bottom:calc(var(--spacing-12) + env(safe-area-inset-bottom));
-  border-top:1px solid var(--gray-200);background:var(--bg-default)}
-.btn{flex:1;height:var(--componentSize-md-height);border-radius:var(--rounded-sm);
-  font-size:14px;font-weight:600;line-height:1.4;letter-spacing:var(--tracking-1)}
-.btn--ghost{background:var(--bg-gray);color:var(--text-secondary)}
-.btn--solid{background:var(--brand1-default);color:var(--text-inverse)}
-.btn--solid:active{background:var(--brand1-strong)}
-.btn--solid:disabled{background:var(--bg-disabled,var(--gray-300));color:var(--text-disabled);
-  pointer-events:none}
-/* 적용 확인 토스트 */
-.bn-toast{position:fixed;left:50%;bottom:28px;z-index:52;transform:translateX(-50%) translateY(8px);
-  padding:10px 16px;border-radius:var(--rounded-full);background:var(--bg-darkgray-strong);
-  color:var(--text-inverse);font-size:13px;font-weight:600;letter-spacing:var(--tracking-1);
-  display:flex;align-items:center;gap:6px;opacity:0;pointer-events:none;
-  transition:opacity .22s ease,transform .22s ease;box-shadow:0 8px 24px rgba(23,28,36,.28)}
-.bn-toast.is-open{opacity:1;transform:translateX(-50%) translateY(0)}
-.bn-toast .ico{color:var(--icon-positive)}
 .mb-slide{cursor:pointer}
-@media (prefers-reduced-motion:reduce){ .sheet,.scrim{transition:none} }
+
+/* ---------- 로그인 팝업·토스트 (운영 실측) ---------- */
+.modal-scrim{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(23,28,36,.64)}
+.modal-scrim[hidden]{display:none}
+.modal{position:relative;width:min(400px,calc(100% - 70px));padding:20px;border-radius:12px;background:#fff;
+  box-shadow:0 0 24px rgba(23,28,36,.12),0 4px 8px rgba(23,28,36,.08),0 6px 12px rgba(23,28,36,.12)}
+.modal-close{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;
+  align-items:center;justify-content:center;color:#697180}
+.modal-title{padding-right:40px;font-size:16px;font-weight:600;line-height:1.4;color:#171c24}
+.modal-desc{margin-top:4px;padding-right:40px;font-size:13px;line-height:1.4;color:#888e9c}
+.modal-foot{display:flex;gap:8px;margin-top:16px}
+.modal-btn{flex:1;height:44px;border-radius:8px;background:#f4f6fb;color:#4b5465;font-size:14px;font-weight:600}
+.modal-btn--dark{background:#2f3744;color:#fff}
+.toast{position:fixed;left:50%;top:96px;z-index:61;display:flex;align-items:center;gap:4px;
+  padding:7px 12px;border-radius:12px;background:#171c24;color:#fff;font-size:13px;line-height:1.4;
+  white-space:nowrap;transform:translateX(-50%);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+.toast.is-open{opacity:1;visibility:visible}
+.toast svg{color:#e6374f}
 
 @media (max-width:374px){
   :root{--gutter:16px}
@@ -2322,11 +2111,19 @@ img{display:block;max-width:100%}
     white-space:nowrap}
   .hdr-genre-tab.is-active{color:var(--brand1-default)}
   .hdr-genre-div{width:1px;height:12px;background:var(--border-default)}
-  .head-search{flex:1;max-width:420px;display:flex;align-items:center;gap:var(--spacing-8);
-    height:40px;padding:0 var(--spacing-16);border-radius:var(--rounded-sm);
-    background:var(--bg-gray);color:var(--text-muted);
-    font-size:14px;line-height:1.4}
-  .head-search .ico{color:var(--icon-muted)}
+  /* 검색 필드 — 운영 실측: 360x44, 흰 배경 + 보더, 포커스 시 블루 보더와 글로우 */
+  .head-search{flex:1;max-width:360px;margin-right:auto;display:flex;align-items:center;
+    height:44px;padding-right:4px;border:1px solid #e3e6ee;border-radius:8px;background:#fff}
+  .head-search:focus-within{border-color:#4f7cff;box-shadow:0 0 10px rgba(79,124,255,.5)}
+  .hs-input{flex:1;min-width:0;height:100%;padding:0 0 0 12px;border:0;outline:0;background:none;
+    font:inherit;font-size:14px;color:#4b5465;-webkit-appearance:none;appearance:none}
+  .hs-input::placeholder{color:#a6acb7}
+  .hs-input:focus::placeholder{color:transparent}
+  .hs-input::-webkit-search-cancel-button{display:none}
+  .hs-btn{flex:none;width:44px;height:42px;display:flex;align-items:center;justify-content:center;color:#4b5465}
+  .hs-clear{width:28px}
+  .hs-clear[hidden]{display:none}
+  .toast{top:132px}
   .head-actions{gap:var(--spacing-12)}
   .touch--mobile{display:none}
   .touch--desktop{display:flex}
@@ -2341,6 +2138,8 @@ img{display:block;max-width:100%}
      스위치 pill)는 감춘다 */
   .tabbar--category{display:none}
   .bottom-fixed{display:none}
+  .to-top{right:48px;bottom:40px}
+  .lang-menu{width:216px}
 
   /* ---- Main Body 3단 그리드 ---- */
   .app-body{
@@ -2536,8 +2335,7 @@ function initMainBanner(track, box){
     active:function(){ return parseInt(track.dataset.active,10)||0; },
     swiped:function(){ return swiped; },
     pause:function(){ isPaused=true; stop(); },
-    resume:function(){ isPaused=false; track.classList.remove('is-fading'); play(); },
-    slidesFor:function(k){ return track.querySelectorAll('.mb-slide[data-slide="'+k+'"]'); }
+    resume:function(){ isPaused=false; track.classList.remove('is-fading'); play(); }
   };
 }
 (function(){
@@ -2649,188 +2447,39 @@ function initMainBanner(track, box){
   },{passive:true});
 })();
 
-// ----- 메인 배너 클릭 → 어드민 배너 등록 시트 -----
-// 배경 이미지 + 라벨/타이틀만 입력하면 딤·타이포·페이지네이션은 자동 합성된다.
+// 운영 페이지는 프로토타입을 덮지 않도록 새 탭으로, 저장소 안의 페이지는 같은 탭으로 연다
+function openPage(url){
+  if(/^https?:/.test(url)) window.open(url,'_blank','noopener,noreferrer');
+  else location.href=url;
+}
+
+// ----- 메인 배너 클릭 → 연결된 페이지 -----
+document.querySelectorAll('.mb-slide').forEach(function(sl){
+  function act(){ openPage(sl.getAttribute('data-go')); }
+  sl.addEventListener('click',function(){
+    if(!window.NoveraBanner.swiped()) act();         // 스와이프 제스처는 무시
+  });
+  sl.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); }
+  });
+});
+
+// ----- 검색 필드 -----
 (function(){
-  var sheet=document.getElementById('bnSheet'), scrim=document.getElementById('bnScrim');
-  if(!sheet||!scrim) return;
-  var elFile=document.getElementById('bnFile'), elThumb=document.getElementById('bnThumb'),
-      elCheck=document.getElementById('bnCheck'),
-      elLabel=document.getElementById('bnLabel'), elTitle=document.getElementById('bnTitle'),
-      elLink=document.getElementById('bnLink'),
-      elLabelCount=document.getElementById('bnLabelCount'), elTitleCount=document.getElementById('bnTitleCount'),
-      pvImg=document.getElementById('bnPvImg'), pvLabel=document.getElementById('bnPvLabel'),
-      pvTitle=document.getElementById('bnPvTitle'), pvPage=document.getElementById('bnPvPage'),
-      preview=document.getElementById('bnPreview'),
-      toast=document.getElementById('bnToast'), toastMsg=document.getElementById('bnToastMsg');
-  var target=0, uploaded=null, lastFocus=null, toastTimer=null;
-
-  // Foundation/Icon — CircleCheckFill / CircleInfoFill (14px)
-  var ICON_OK='<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M12 2C17.52 2 22 6.48 22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2ZM16.53 8.86C16.24 8.56 15.76 8.56 15.47 8.86L10.66 13.65L8.53 11.52C8.24 11.23 7.76 11.23 7.47 11.52C7.18 11.81 7.18 12.29 7.47 12.58L10.13 15.24C10.43 15.54 10.9 15.54 11.19 15.24L16.53 9.92C16.82 9.63 16.82 9.15 16.53 8.86Z"/></svg>';
-  var ICON_WARN='<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path fill="currentColor" d="M12 2C17.52 2 22 6.48 22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2ZM12 10.25C11.59 10.25 11.25 10.59 11.25 11V16C11.25 16.41 11.59 16.75 12 16.75C12.42 16.75 12.75 16.41 12.75 16V11C12.75 10.59 12.42 10.25 12 10.25ZM12 7.25C11.58 7.25 11.25 7.59 11.25 8C11.25 8.41 11.58 8.75 12 8.75H12C12.42 8.75 12.75 8.41 12.75 8C12.75 7.59 12.42 7.25 12 7.25H12Z"/></svg>';
-
-  var REC_W=750, REC_H=640, REC_RATIO=REC_W/REC_H;   // Main Banner @2x 권장 사이즈
-
-  function esc(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML; }
-  var NL=String.fromCharCode(10), BR=new RegExp('<br\\s*/?>','gi');
-  function titleHtml(v){ return esc(v).split(NL).slice(0,2).join('<br>'); }
-  // 배너의 innerHTML("ZO&amp;FRIENDS<br>...")을 그대로 읽으면 엔티티가 풀리지 않은 채
-  // textarea 값에 들어가 "ZO&amp;FRIENDS" 처럼 깨져 보인다. 임시 노드에 파싱시켜
-  // textContent 로 꺼내면 엔티티 디코딩과 태그 제거가 한 번에 된다.
-  function htmlToText(html){
-    var d=document.createElement('div');
-    d.innerHTML=html.replace(BR,NL);
-    return (d.textContent||'');
-  }
-
-  function paint(){
-    pvLabel.textContent = elLabel.value;
-    pvTitle.innerHTML = titleHtml(elTitle.value);
-    pvPage.textContent = String(target+1).padStart(2,'0');
-  }
-
-  function formatBytes(n){
-    if(n<1024) return n+'B';
-    if(n<1024*1024) return Math.round(n/1024)+'KB';
-    return (n/1024/1024).toFixed(1)+'MB';
-  }
-
-  // 업로드된 이미지의 실제 해상도·비율·용량을 읽어 배너 권장 규격과 비교
-  function checkImage(file){
-    var url=URL.createObjectURL(file);
-    var img=new Image();
-    img.onload=function(){
-      var w=img.naturalWidth, h=img.naturalHeight;
-      var sizeTxt=w+'×'+h+'px · '+formatBytes(file.size);
-      var lowRes=(w<REC_W||h<REC_H);
-      var offRatio=Math.abs((w/h)-REC_RATIO)/REC_RATIO>0.12;
-      var icon,label,cls;
-      if(lowRes){
-        cls='upload-check upload-check--warn';
-        icon=ICON_WARN; label='해상도가 낮아요 · 권장 '+REC_W+'×'+REC_H+'px 이상';
-      }else if(offRatio){
-        cls='upload-check upload-check--warn';
-        icon=ICON_WARN; label='비율이 달라요 · 배너를 꽉 채우며 넘치는 부분이 크롭돼요';
-      }else{
-        cls='upload-check upload-check--ok';
-        icon=ICON_OK; label='적합한 이미지예요';
-      }
-      elCheck.className=cls;
-      elCheck.innerHTML=icon+'<span>'+label+' · <span class="upload-check-dim">'+sizeTxt+'</span></span>';
-      elCheck.hidden=false;
-      URL.revokeObjectURL(url);
-    };
-    img.src=url;
-  }
-
-  function updateCount(el,counter,max){
-    var n=el.value.length;
-    counter.textContent=n+'/'+max;
-    counter.classList.toggle('is-near', n>=Math.round(max*0.85)&&n<max);
-    counter.classList.toggle('is-full', n>=max);
-  }
-
-  function showToast(msg){
-    toastMsg.textContent=msg;
+  var form=document.getElementById('headSearch'), input=document.getElementById('hsInput'),
+      clear=document.getElementById('hsClear'), toast=document.getElementById('toast'), timer=null;
+  function sync(){ clear.hidden=!input.value; }
+  input.addEventListener('input',sync);
+  clear.addEventListener('click',function(){ input.value=''; sync(); input.focus(); });
+  form.addEventListener('submit',function(e){
+    if(input.value.trim()) return;                   // 폼이 운영 검색 결과를 새 탭으로 연다
+    e.preventDefault();
+    document.getElementById('toastMsg').textContent='검색어를 입력해 주세요.';
     toast.classList.add('is-open');
-    clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){ toast.classList.remove('is-open'); },1800);
-  }
-
-  function open(k){
-    target=k;
-    var src=window.NoveraBanner.slidesFor(k)[0];
-    if(!src) return;
-    // 현재 배너 값으로 폼 프리필
-    var bg=src.querySelector('.mb-bg');
-    var img=bg.querySelector('img');
-    elLabel.value=(src.querySelector('.mb-label').textContent||'').trim();
-    elTitle.value=htmlToText(src.querySelector('.mb-title').innerHTML||'').trim();
-    elLink.value=src.getAttribute('data-href')||'';
-    uploaded=null;
-    elCheck.hidden=true;
-    updateCount(elLabel, elLabelCount, 24);
-    updateCount(elTitle, elTitleCount, 60);
-    var pvBg=preview.querySelector('.mb-bg');
-    pvBg.className='mb-bg '+[].filter.call(bg.classList,function(c){return c!=='mb-bg'}).join(' ');
-    pvBg.style.cssText=bg.style.cssText;
-    pvImg.src=img?img.src:''; elThumb.src=img?img.src:'';
-    pvImg.style.cssText=img?img.style.cssText:'';
-    paint();
-
-    lastFocus=document.activeElement;
-    scrim.hidden=false; sheet.hidden=false;
-    void sheet.offsetWidth;
-    scrim.classList.add('is-open'); sheet.classList.add('is-open');
-    document.body.style.overflow='hidden';
-    window.NoveraBanner.pause();
-    elLabel.focus({preventScroll:true});
-  }
-  function close(){
-    scrim.classList.remove('is-open'); sheet.classList.remove('is-open');
-    document.body.style.overflow='';
-    window.NoveraBanner.resume();
-    setTimeout(function(){ scrim.hidden=true; sheet.hidden=true; },320);
-    if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
-  }
-  function apply(){
-    var slides=window.NoveraBanner.slidesFor(target);   // 원본 + 클론 함께 갱신
-    [].forEach.call(slides,function(sl){
-      sl.querySelector('.mb-label').textContent=elLabel.value;
-      sl.querySelector('.mb-title').innerHTML=titleHtml(elTitle.value);
-      if(elLink.value) sl.setAttribute('data-href',elLink.value);
-      var bg=sl.querySelector('.mb-bg');
-      if(uploaded){
-        bg.classList.add('mb-bg--custom');              // 배경색 없이 이미지가 배너 전체를 커버
-        bg.style.background='';
-        var im=bg.querySelector('img');
-        if(!im){ im=document.createElement('img'); im.alt=''; bg.appendChild(im); }
-        im.src=uploaded; im.style.cssText='';
-      }
-    });
-    showToast('배너가 적용되었어요');
-    close();
-  }
-
-  elFile.addEventListener('change',function(){
-    var f=elFile.files&&elFile.files[0];
-    if(!f) return;
-    checkImage(f);
-    var r=new FileReader();
-    r.onload=function(){
-      uploaded=r.result;
-      elThumb.src=uploaded;
-      var pvBg=preview.querySelector('.mb-bg');
-      pvBg.classList.add('mb-bg--custom');
-      pvBg.style.background='';
-      pvImg.src=uploaded; pvImg.style.cssText='';
-    };
-    r.readAsDataURL(f);
+    clearTimeout(timer);
+    timer=setTimeout(function(){ toast.classList.remove('is-open'); },2000);
   });
-  elLabel.addEventListener('input',function(){ paint(); updateCount(elLabel, elLabelCount, 24); });
-  elTitle.addEventListener('input',function(){ paint(); updateCount(elTitle, elTitleCount, 60); });
-
-  document.getElementById('bnClose').addEventListener('click',close);
-  document.getElementById('bnCancel').addEventListener('click',close);
-  document.getElementById('bnApply').addEventListener('click',apply);
-  scrim.addEventListener('click',close);
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
-
-  document.querySelectorAll('.mb-slide').forEach(function(sl){
-    // data-go 가 있는 배너(디즈니)는 등록 화면 대신 연결된 페이지로 이동한다
-    function act(){
-      var to=sl.getAttribute('data-go');
-      if(to){ location.href=to; return; }
-      open(parseInt(sl.getAttribute('data-slide'),10)||0);
-    }
-    sl.addEventListener('click',function(){
-      if(window.NoveraBanner.swiped()) return;        // 스와이프 제스처는 무시
-      act();
-    });
-    sl.addEventListener('keydown',function(e){
-      if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); }
-    });
-  });
+  sync();
 })();
 
 // ----- Quick Menu: 아이콘 → 라벨 순으로 좌에서 우로 등장 (장르마다 하나씩) -----
@@ -2953,16 +2602,23 @@ document.querySelectorAll('.sec--collection').forEach(function(sec){
   setGenre('kpop');   // 초기 상태
 })();
 
-// ----- 사이드바·드로어 ALBUM/MD 아코디언 -----
-document.querySelectorAll('.sn-accordion-trigger, .dw-accordion-trigger').forEach(function(btn){
-  var wrap=btn.parentElement;
-  var sub=wrap.querySelector('.sn-sub, .dw-sub');
-  if(!sub) return;
-  btn.addEventListener('click',function(){
-    var open=!sub.hidden;
-    sub.hidden=open;
-    wrap.classList.toggle('is-open', !open);
-    btn.setAttribute('aria-expanded', String(!open));
+// ----- 사이드바 아코디언 -----
+// 운영과 같은 규칙: 한 번에 하나만 펼친다. 접힌 행을 누르면 펼치면서 카테고리로 이동하고,
+// 화살표를 누르거나 펼쳐진 행을 다시 누르면 이동 없이 여닫기만 한다.
+document.querySelectorAll('.sidenav').forEach(function(nav){
+  var btns=[].slice.call(nav.querySelectorAll('.sn-accordion-trigger'));
+  function set(btn,open){
+    btn.nextElementSibling.hidden=!open;
+    btn.parentElement.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  }
+  btns.forEach(function(btn){
+    btn.addEventListener('click',function(e){
+      var open=btn.getAttribute('aria-expanded')!=='true';
+      btns.forEach(function(x){ set(x, open && x===btn); });
+      var href=btn.getAttribute('data-href');
+      if(open && href && !e.target.closest('.sn-chevron')) openPage(href);
+    });
   });
 });
 
@@ -2975,48 +2631,37 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
     t.addEventListener('click',function(){
       tabs.forEach(function(x){ x.classList.toggle('is-active', x===t); });
       t.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+      if(t.textContent.trim()==='HOME') window.scrollTo({top:0,behavior:'smooth'});
     });
   });
 });
+
+// ----- 언어 메뉴 -----
+(function(){
+  var wrap=document.getElementById('langWrap'), btn=document.getElementById('langBtn'),
+      menu=document.getElementById('langMenu');
+  if(!wrap||!btn||!menu) return;
+  function set(open){ menu.hidden=!open; btn.setAttribute('aria-expanded', String(open)); }
+  btn.addEventListener('click',function(){ set(menu.hidden); });
+  menu.addEventListener('click',function(){ set(false); });
+  document.addEventListener('click',function(e){ if(!wrap.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+})();
+
+// ----- 맨 위로 -----
+(function(){
+  var btn=document.getElementById('toTop');
+  if(!btn) return;
+  function update(){ btn.classList.toggle('is-on', window.scrollY>300); }
+  window.addEventListener('scroll',update,{passive:true}); update();
+  btn.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
+})();
 
 // ----- 상단 고지 배너 닫기 -----
 (function(){
   var bar=document.getElementById('noticeBar'), btn=document.getElementById('noticeClose');
   if(!bar||!btn) return;
   btn.addEventListener('click',function(){ bar.classList.add('is-closed'); });
-})();
-
-// ----- 좌측 사이드 드로어 -----
-(function(){
-  var drawer=document.getElementById('drawer'), scrim=document.getElementById('dwScrim'),
-      openBtn=document.getElementById('dwOpen'), closeBtn=document.getElementById('dwClose');
-  if(!drawer||!scrim||!openBtn) return;
-  var lastFocus=null;
-
-  function open(){
-    lastFocus=document.activeElement;
-    scrim.hidden=false; drawer.hidden=false;
-    void drawer.offsetWidth;                       // 트랜지션 시작점 확정
-    scrim.classList.add('is-open'); drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden','false');
-    openBtn.setAttribute('aria-expanded','true');
-    document.body.style.overflow='hidden';
-    closeBtn.focus({preventScroll:true});
-  }
-  function close(){
-    scrim.classList.remove('is-open'); drawer.classList.remove('is-open');
-    drawer.setAttribute('aria-hidden','true');
-    openBtn.setAttribute('aria-expanded','false');
-    document.body.style.overflow='';
-    setTimeout(function(){ scrim.hidden=true; drawer.hidden=true; },300);
-    if(lastFocus&&lastFocus.focus) lastFocus.focus({preventScroll:true});
-  }
-
-  openBtn.addEventListener('click',open);
-  closeBtn.addEventListener('click',close);
-  scrim.addEventListener('click',close);
-  drawer.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',close); });
-  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!drawer.hidden) close(); });
 })();
 
 // ----- 툴팁 (탭으로 열고 닫기) -----
@@ -3035,14 +2680,30 @@ document.querySelectorAll('.tabbar--category').forEach(function(bar){
   });
 })();
 
-// ----- 찜 토글 -----
-document.querySelectorAll('.pcard-wish').forEach(function(b){
-  b.addEventListener('click',function(e){
-    e.preventDefault(); e.stopPropagation();
-    var on=b.classList.toggle('is-on');
-    b.style.color = on ? 'var(--red-500)' : 'var(--icon-inverse)';
+// ----- 상품 찜 → 로그인 팝업 (비로그인 상태의 운영과 동일) -----
+(function(){
+  var modal=document.getElementById('loginModal'), cancel=document.getElementById('loginCancel');
+  var path='/', lastFocus=null;
+  function close(){
+    if(modal.hidden) return;
+    modal.hidden=true;
+    if(lastFocus) lastFocus.focus({preventScroll:true});
+  }
+  document.querySelectorAll('.pcard-wish').forEach(function(b){
+    b.addEventListener('click',function(e){
+      e.preventDefault(); e.stopPropagation();
+      path=new URL(b.closest('.pcard').href).pathname;
+      lastFocus=b; modal.hidden=false; cancel.focus({preventScroll:true});
+    });
   });
-});
+  cancel.addEventListener('click',close);
+  document.getElementById('loginClose').addEventListener('click',close);
+  document.getElementById('loginGo').addEventListener('click',function(){
+    close(); openPage('https://shop.novera.town/sign-in?callbackUrl='+encodeURIComponent(path));
+  });
+  modal.addEventListener('click',function(e){ if(e.target===modal) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+})();
 
 // ----- 아티스트 찜하기 (나의 최애 아티스트를 찜해 보세요!) -----
 // 버튼을 실제로 눌렀을 때만 하트가 채워지는 신규 인터렉션 — 카드째 is-liked 를
@@ -3099,14 +2760,14 @@ def build() -> str:
     <div class="header-inner">
       <a class="logo" href="https://shop.novera.town/" target="_blank" rel="noreferrer"{f' data-xmas="{XMAS_LOGO}"' if XMAS_LOGO else ''}>{header_logo()}</a>
       {build_header_genre_switch()}
-      <a class="head-search" href="https://shop.novera.town/search" target="_blank" rel="noreferrer">{icon('Search', 20)}<span>검색어를 입력해 주세요</span></a>
+      {build_search()}
       <div class="head-actions">
         <div class="head-icons">
           <a class="touch touch--mobile" href="https://shop.novera.town/search" target="_blank" rel="noreferrer" aria-label="검색">{icon('Search', 20)}</a>
           <a class="touch touch--desktop" href="https://shop.novera.town/mypage/likes" target="_blank" rel="noreferrer" aria-label="좋아요">{icon('Heart', 20)}</a>
           <a class="touch" href="https://shop.novera.town/carts" target="_blank" rel="noreferrer" aria-label="장바구니">{icon('Bag', 20)}<span class="push-badge">2</span></a>
         </div>
-        <button class="lang" type="button">{icon('Globe', 16)}KO</button>
+        {build_lang_menu()}
         <a class="head-cta" href="https://shop.novera.town/sign-in" target="_blank" rel="noreferrer">회원가입 | 로그인</a>
       </div>
     </div>
@@ -3184,9 +2845,9 @@ def build() -> str:
     {build_genre_switch()}
     {build_bottom_nav()}
   </div>
-  {build_banner_sheet()}
-</div>
-{build_drawer()}"""
+  {build_to_top()}
+  {build_login_modal()}
+</div>"""
 
     return f"""<!doctype html>
 <html lang="ko">
